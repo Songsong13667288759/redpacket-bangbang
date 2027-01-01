@@ -1,0 +1,1 @@
+{"eventCount":0,"events":[],"headSha256":"0000000000000000000000000000000000000000000000000000000000000000","honestBoundary":{"admissionIsGate":false,"admissionUnlocksNoGate":true,"productionReadinessGate":"blocked","publicLaunchAllowed":false,"thirdPartyCodeExecution":false},"policyVersion":"plugin-admission/1","schema":"redpacket-bangbang/plugin-admission/1"}

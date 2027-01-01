@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026 Songsong13667288759
+Copyright (c) 2026 Redpacket Bangbang Contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19,3 +19,15 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+Notes / 说明
+- The Software is a local offline tool. MIT licensing does NOT constitute
+  permission to launch a public production service, nor does it relax the
+  honest boundary flags declared in contract.json and plugin.json.
+- MIT 许可仅覆盖本软件的本地离线使用与分发，不构成公开发布生产服务的许可，
+  也不放宽 contract.json 与 plugin.json 中声明的诚实边界门禁。
+- Third-party research data in market_top100_research.json is cited with
+  source URLs and as-of dates; those sources remain the property of their
+  respective publishers.

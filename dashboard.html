@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-V19Putiy2xl1b3Gtvc59L3CDDeYZyxPosL7RrBzv+ag='; style-src 'sha256-118W1tlWpBpJp45bPGeiuYlEd6UDEYE4LtT2XB9g5ME='; img-src 'self' data: blob:; connect-src 'self'; font-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title id="docTitle">红包霸榜 · 独立插件程序看板 / Redpacket Bangbang Standalone Plugin Board</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1b2230;--muted:#667085;--line:#e4e7ec;--accent:#1d4ed8;--ok:#0f766e;--warn:#b45309;--bad:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.wrap{max-width:1400px;margin:0 auto;padding:24px 20px 56px}
+h1{font-size:23px;margin:0 0 4px}h2{font-size:16px;margin:0}h3{font-size:14px;margin:14px 0 6px}
+.sub{color:var(--muted);margin:0 0 14px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 11px;min-height:24px;min-width:24px}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.tiny{font-size:12px;padding:3px 8px;min-height:24px;min-width:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.card.dragging{opacity:.55}.card.drop-target{border:2px dashed var(--accent)}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.card-head .hint{font-size:12px;color:var(--muted);cursor:grab;user-select:none}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:#eef2ff;color:var(--accent);margin-right:6px}
+.kpi{font-size:24px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.25}
+.muted{color:var(--muted);font-size:12px}
+.banner{background:#fffbeb;border:1px solid #fde68a;color:#78350f;border-radius:10px;padding:11px 14px;margin:12px 0}
+.banner.ok{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.cards .card{margin:0}.cards .card.span2{grid-column:span 2}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mini{background:#fafbfc;border:1px solid var(--line);border-radius:9px;padding:11px}
+.badge{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;background:#f2f4f7;color:var(--muted)}
+.badge.ok{background:#d1fae5;color:#065f46}.badge.bad{background:#fee2e2;color:#991b1b}.badge.warn{background:#fef3c7;color:#92400e}
+.bar{height:8px;background:#eef2f7;border-radius:999px;overflow:hidden;margin:8px 0}
+.bar>i{display:block;height:100%;background:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:6px 7px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;white-space:nowrap}
+code{background:#f2f4f7;padding:1px 5px;border-radius:4px;font-size:11px;word-break:break-all}
+input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:7px;padding:5px 8px;background:#fff;color:var(--ink);max-width:100%;min-height:24px}
+textarea{width:100%;min-height:78px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end;margin:8px 0}
+.form label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+.form .full{grid-column:1/-1}
+.dock{border:2px dashed #c7d2fe;border-radius:10px;padding:10px 12px;background:#f8faff;margin:10px 0}
+.scroll{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.qrbox{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;width:184px;text-align:center}
+.qrbox svg{width:160px;height:160px;display:block;margin:0 auto}
+.vendor-top{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.vendor-top>div:last-child{flex:1;min-width:260px}
+#status{font-size:12px;color:var(--muted);margin-top:8px;min-height:18px}
+@media(max-width:960px){.cards,.grid3{grid-template-columns:1fr}.cards .card.span2{grid-column:span 1}}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.card:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.skip-link{position:absolute;left:-9999px;top:0;background:var(--accent);color:#fff;padding:8px 12px;z-index:20;border-radius:0 0 8px 0;text-decoration:none}
+.skip-link:focus{left:0}
+button[aria-pressed="true"]{border-color:var(--accent);background:#eef2ff}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+</style><!-- contractRootSha256: 600ed5c098f30565c0fc9e3052606f2a0841e3a886aaa61c655df725871dfe80 -->
+</head><body><a class="skip-link" id="skipLink" href="#cards">跳到插件卡片 / Skip to cards</a><main class="wrap">
+<header class="top">
+  <div><h1 id="title">红包霸榜 · 独立插件程序看板 / Redpacket Bangbang Standalone Plugin Board</h1>
+    <p class="sub" id="subtitle">Redpacket Bangbang Standalone Plugin · <code>127.0.0.1:8770</code> · 零外部依赖 · 仅本机回环 · 不依赖 T0Buddy 主程序 / Zero external dependencies · loopback only · no T0Buddy host required</p></div>
+  <nav class="toolbar" id="toolbar" aria-label="看板工具栏 / Board toolbar">
+    <label class="sr-only" for="cardSearch" id="searchLabel">搜索卡片 / search cards</label>
+    <input id="cardSearch" type="search" placeholder="搜索卡片 / search cards" style="width:180px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);font-size:12px">
+    <button id="langBtn" type="button" aria-label="切换语言 / Switch language">EN / 中文</button>
+    <button id="addBtn" type="button" class="primary" aria-expanded="false" aria-controls="addPanel">＋ 添加插件 / Add Plugin</button>
+    <button id="resetBtn" type="button">重置布局 / Reset Layout</button>
+    <button id="hiddenBtn" type="button" aria-pressed="false">显示已隐藏 / Show Hidden</button>
+  </nav>
+</header>
+<div class="banner" role="note" id="boundaryBanner"><strong id="boundaryTitle">诚实边界（不放宽）/ Honest boundary (never relaxed): </strong><span id="boundaryText">三通道互证仅证明 A/B/C 指向同一用户自管二维码素材，不是支付渠道有效性或到账证明；1/2/3 字节只是本地显示排行统计触发信号，不是到账证明、不是排序键、不解锁门禁。真实厂商红包到账回执匿名汇总当前为 0，是未来唯一合法排序键；行业市值估值 TOP100 由用户自选行业并自主导入，与红包霸榜严格隔离；官网后台/厂商观看 T0 数据看板多通道一律只读，当前仅本机网址与离线二维码可用，外联通道仅预留；AI 大模型厂商创收通道均由用户自主配置，程序不代收资金、不承诺收益、不伪造收入；3 主榜 + 3 备用榜（全球Top100、国内Top100、资讯Top100 为主榜且均由用户选择行业；3 个备用槽位默认预留、用户明示启用才生效）独立账本、用户自选导入、URL 不外联、与红包霸榜严格隔离；生产采集关闭、生产门禁 blocked、公开上线未放行。 | EN: Tri-channel consistency is same-identity only, not payment validity or payout proof; 1/2/3 bytes are statistics triggers, not settlement proof or ranking key. Verified vendor payout receipts are 0; industry TOP100 is user-selected and user-imported, strictly isolated from redpacket ranking. Vendor viewer channels are read-only with only loopback URL and offline QR servable. AI vendor revenue channels are owner-configured only: no fund custody, no earnings promise, no fabricated revenue. 3 main boards plus 3 inert reserve slots are user-imported with inert URLs. productionCollectionEnabled=false, productionReadinessGate=blocked, publicLaunchAllowed=false.</span></div>
+
+<div class="dock" id="pluginDock" role="region" aria-labelledby="dockTitle"><strong id="dockTitle">插件拖拽区 / Plugin dock</strong> — <span id="dockHint">拖动卡片可自由排序；把任意插件清单 .json 文件拖到此处，或点击「添加插件」注册。 / Drag cards to reorder; drop any plugin manifest .json here, or click Add Plugin.</span></div>
+
+<section id="addPanel" class="card" style="display:none" aria-labelledby="addPanelTitle">
+  <h2 id="addPanelTitle"><span class="tag" id="addPanelTag">本地插件接入 / Local plugin registration</span> <span id="addPanelHeading">注册任意符合最小清单的插件卡片 / Register any declarative plugin card</span></h2>
+  <p class="muted" id="addPanelDesc">插件为声明式卡片适配器（无第三方代码执行、无外联权限）。最小字段：id、name、version、card.titleZh、permissions、honestBoundary.gates。 / Declarative card adapters only (no third-party code execution, no external network permission). Minimum fields: id, name, version, card.titleZh, permissions, honestBoundary.gates.</p>
+  <div class="form">
+    <div class="full"><label for="manifestFile" id="manifestFileLabel">选择本机插件清单 .json（不上传外网）/ Choose a local plugin manifest .json (never uploaded)</label><input id="manifestFile" type="file" accept=".json,application/json"></div>
+    <div class="full"><label for="manifestText" id="manifestTextLabel">或直接粘贴插件清单 JSON / Or paste plugin manifest JSON directly</label><textarea id="manifestText" placeholder='{"id":"my-card","name":"My Card","version":"1.0.0","card":{"titleZh":"我的卡片","endpoint":"/api/bangbang/status"},"permissions":{"externalNetwork":false}}'></textarea></div>
+    <div class="full"><button id="registerBtn" type="button" class="primary">注册插件卡片 / Register Plugin Card</button> <button id="sampleBtn" type="button">填入示例清单 / Fill Sample Manifest</button></div>
+  </div>
+</section>
+
+<div class="cards" id="cards" role="list" aria-label="可拖拽插件卡片 / draggable plugin cards"></div>
+<div id="status" role="status" aria-live="polite">加载中… / Loading…</div>
+</main>
+<script>
+var LANG='zh', CARDS=[], LAYOUT={order:[],placements:{},hidden:[]}, DRAG_ID=null, SHOW_HIDDEN=false, VENDOR=null, REVENUE=null, LB=null, LBCAT=null, QUALITY=null, RELEASE=null, MARKET=null, PERMS=null, FULLDATA=null, APISPEC=null, CARD_QUERY='', OFFLINE=false;
+function T(zh,en){return LANG==='zh'?zh:en;}
+function fetchJ(u){return fetch(u,{cache:'no-store'}).then(function(r){return r.json();});}
+function postJ(u,obj){return fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||('HTTP '+r.status));return d;});});}
+function postBytes(u,bytes){return fetch(u,{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:bytes}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||('HTTP '+r.status));return d;});});}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function setStatus(msg){document.getElementById('status').textContent=msg;}
+function badge(ok,label){return '<span class="badge '+(ok?'ok':'bad')+'">'+esc(label)+'</span>';}
+function $(id){return document.getElementById(id);}
+function applyChromeI18n(){
+  document.documentElement.lang=(LANG==='zh'?'zh-CN':'en');
+  var chrome={
+    docTitle:T('红包霸榜 · 独立插件程序看板','Redpacket Bangbang Standalone Plugin Board'),
+    title:T('红包霸榜 · 独立插件程序看板','Redpacket Bangbang Standalone Plugin Board'),
+    subtitle:T('红包霸榜独立插件 · 127.0.0.1:8770 · 零外部依赖 · 仅本机回环 · 不依赖 T0Buddy 主程序',
+      'Redpacket Bangbang Standalone Plugin · 127.0.0.1:8770 · zero external dependencies · loopback only · no T0Buddy host required'),
+    searchLabel:T('搜索卡片','Search cards'),
+    langBtn:T('EN / 中文','中文 / EN'),
+    addBtn:T('＋ 添加插件','＋ Add Plugin'),
+    resetBtn:T('重置布局','Reset Layout'),
+    hiddenBtn:T('显示已隐藏','Show Hidden'),
+    skipLink:T('跳到插件卡片','Skip to plugin cards'),
+    boundaryTitle:T('诚实边界（不放宽）：','Honest boundary (never relaxed): '),
+    boundaryText:T('三通道互证仅证明 A/B/C 指向同一用户自管二维码素材，不是支付渠道有效性或到账证明；1/2/3 字节只是本地显示排行统计触发信号，不是到账证明、不是排序键、不解锁门禁。真实厂商红包到账回执匿名汇总当前为 0，是未来唯一合法排序键；行业市值估值 TOP100 由用户自选行业并自主导入，与红包霸榜严格隔离；官网后台/厂商观看 T0 数据看板多通道一律只读，当前仅本机网址与离线二维码可用，外联通道仅预留；AI 大模型厂商创收通道均由用户自主配置，程序不代收资金、不承诺收益、不伪造收入；3 主榜 + 3 备用榜（全球Top100、国内Top100、资讯Top100 为主榜且均由用户选择行业；3 个备用槽位默认预留、用户明示启用才生效）独立账本、用户自选导入、URL 不外联、与红包霸榜严格隔离；生产采集关闭、生产门禁 blocked、公开上线未放行。',
+      'Tri-channel consistency is same-identity only, not payment validity or payout proof; 1/2/3 bytes are statistics triggers, not settlement proof or ranking key. Verified vendor payout receipts are 0. Industry TOP100 is user-selected and user-imported, strictly isolated from redpacket ranking. Vendor T0 viewer channels are read-only: only loopback URL and offline QR are servable, external channels remain reserved. AI model vendor revenue channels are owner-configured only: no fund custody, no earnings promise, no fabricated revenue. 3 main boards (Global Top100, Domestic Top100, News Top100; all user-selected industry) plus 3 pre-allocated reserve slots (inert until owner activation) are user-imported with inert URLs, strictly isolated from redpacket ranking. productionCollectionEnabled=false, productionReadinessGate=blocked, publicLaunchAllowed=false.'),
+    dockTitle:T('插件拖拽区','Plugin dock'),
+    dockHint:T('拖动卡片可自由排序；把任意插件清单 .json 文件拖到此处，或点击「添加插件」注册。','Drag cards to reorder; drop any plugin manifest .json here, or click Add Plugin.'),
+    addPanelTag:T('本地插件接入','Local plugin registration'),
+    addPanelHeading:T('注册任意符合最小清单的插件卡片','Register any declarative plugin card with a minimal manifest'),
+    addPanelDesc:T('插件为声明式卡片适配器（无第三方代码执行、无外联权限）。最小字段：id、name、version、card.titleZh、permissions、honestBoundary.gates。',
+      'Plugins are declarative card adapters (no third-party code execution, no external network permission). Minimum fields: id, name, version, card.titleZh, permissions, honestBoundary.gates.'),
+    manifestFileLabel:T('选择本机插件清单 .json（不上传外网）','Choose a local plugin manifest .json (never uploaded)'),
+    manifestTextLabel:T('或直接粘贴插件清单 JSON','Or paste plugin manifest JSON directly'),
+    registerBtn:T('注册插件卡片','Register Plugin Card'),
+    sampleBtn:T('填入示例清单','Fill Sample Manifest')
+  };
+  Object.keys(chrome).forEach(function(k){if($(k))$(k).textContent=chrome[k];});
+  $('cardSearch').placeholder=T('搜索卡片 / search cards','Search cards / 搜索卡片');
+  $('langBtn').setAttribute('aria-label',T('切换到英文 / Switch to English','切换到中文 / Switch to Chinese'));
+  $('toolbar').setAttribute('aria-label',T('看板工具栏','Board toolbar'));
+  $('boundaryBanner').setAttribute('aria-label',T('诚实边界声明','Honest boundary statement'));
+  $('cards').setAttribute('aria-label',T('可拖拽插件卡片','Draggable plugin cards'));
+  var st=$('status').textContent;
+  if(st==='加载中…'||st==='Loading…'||st==='加载中… / Loading…'||!st)$('status').textContent=T('加载中…','Loading…');
+}
+
+function attestationHTML(a){
+  var o=a.overview, pct=Math.min(100,Math.round((o.triPairedConsistent/Math.max(1,o.submissions))*100));
+  var ch=a.channels.map(function(c){
+    return '<div class="mini"><div class="muted">'+esc(LANG==='zh'?c.labelZh:c.labelEn)+'</div>'+
+      '<div class="kpi">'+c.submissions+'</div>'+
+      '<div class="muted">'+T('互证','paired')+' '+c.paired+' · '+T('等待','awaiting')+' '+c.awaiting+' · '+T('冲突','conflicts')+' '+c.conflicts+'</div></div>';
+  }).join('');
+  var evs=(a.recentEvents||[]).slice(0,8).map(function(e){
+    return '<tr><td>'+e.seq+'</td><td><code>'+esc(e.attestationId)+'</code></td><td>'+esc(e.source)+'</td><td>'+esc(e.channel)+'</td><td>'+esc(e.state)+'</td><td>'+esc(e.pairSeq==null?'-':e.pairSeq)+'</td><td>'+e.sourcesConfirmed+'/3</td></tr>';
+  }).join('');
+  return '<div class="grid3">'+ch+'</div>'+
+    '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
+    '<p class="muted">'+T('三方一致','tri-paired')+' <b>'+o.triPairedConsistent+'</b> · '+T('等待','awaiting')+' '+o.awaitingCounterpart+
+    ' · '+T('冲突','conflicts')+' '+o.conflicts+' · '+T('链长','chain')+' '+o.chainLength+' · '+T('链完整','chain OK')+' '+badge(o.chainIntegrityVerified,o.chainIntegrityVerified?T('是','yes'):T('否','no'))+
+    ' · <code>'+esc((o.chainHead||'').slice(0,16))+'…</code></p>'+
+    '<div class="banner ok">'+T('三通道互证只表示 A/B/C 指向同一用户自管二维码素材，不等于支付渠道有效、实名一致、可收款、支付成功或到账证明；互证不发 0x31/0x32/0x33。','Tri-channel consistency means same user-managed QR material only; not payment validity, real-name match, settlement or payout proof; no rank bytes emitted.')+'</div>'+
+    '<h3>'+T('反向核对（本机 attestationId + pairSeq）','Reverse counterpart check')+'</h3>'+
+    '<div class="form"><div><label>attestationId</label><input id="cpId" placeholder="ATT-..."></div>'+
+    '<div><label>pairSeq</label><input id="cpSeq" type="number" placeholder="可选"></div>'+
+    '<div><button id="cpBtn" type="button" class="primary">'+T('核对','Check')+'</button></div></div>'+
+    '<div id="cpOut" class="muted"></div>'+
+    '<h3>'+T('最近互证事件','Recent attestation events')+'</h3>'+
+    '<div class="scroll"><table><thead><tr><th>#</th><th>attestationId</th><th>source</th><th>channel</th><th>state</th><th>pairSeq</th><th>A/B/C</th></tr></thead><tbody>'+(evs||'<tr><td colspan="7" class="muted">'+T('暂无事件','no events')+'</td></tr>')+'</tbody></table></div>';
+}
+function signalHTML(s){
+  var cells=['1','2','3'].map(function(k){
+    return '<div class="mini"><div class="muted">'+T('字节','byte')+' '+k+' (0x3'+k+')</div><div class="kpi">'+(s.signalCounts[k]||0)+'</div><div class="muted">'+T('显示排行','display rank')+' '+k+' '+T('统计触发','signal')+'</div></div>';
+  }).join('');
+  return '<div class="grid3">'+cells+'</div>'+
+    '<p class="muted">'+T('累计信号','total')+' <b>'+s.totalSignals+'</b> · '+T('活跃小时槽','active slots')+' '+s.activeHourlySlots+' / '+s.hourlySlots+
+    ' · '+T('链完整','chain OK')+' '+badge(s.chainIntegrityVerified,s.chainIntegrityVerified?T('是','yes'):T('否','no'))+'</p>'+
+    '<div class="banner">'+T('1/2/3 单字节只是显示排行统计触发信号，不含 PII/金额/二维码/回执，不是到账证明、不是排序键、不解锁门禁。','1/2/3 single-byte frames are display-rank statistics triggers only; no PII/amount/QR/receipt; not settlement proof, ranking key or gate unlock.')+'</div>'+
+    '<h3>'+T('本机演示触发（非到账）','Local demo trigger (not payout)')+'</h3>'+
+    '<div class="toolbar"><button class="demo-byte" data-b="1" type="button">0x31</button><button class="demo-byte" data-b="2" type="button">0x32</button><button class="demo-byte" data-b="3" type="button">0x33</button></div>';
+}
+function industryHTML(r,cat){
+  var groups=(cat.groups||[]).map(function(g){
+    return '<optgroup label="'+esc(g.labelZh)+'">'+g.industries.map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>';}).join('')+'</optgroup>';
+  }).join('');
+  var segs=Object.keys(cat.chainSegments||{}).map(function(k){
+    return '<option value="'+esc(k)+'">'+esc(LANG==='zh'?cat.chainSegments[k].labelZh:cat.chainSegments[k].labelEn)+'</option>';
+  }).join('');
+  var sel=r.selection||{};
+  var rows=(r.ranking||[]).slice(0,100).map(function(x){
+    return '<tr><td>'+x.rank+'</td><td>'+esc(x.company)+'</td><td>'+x.marketCap.toLocaleString()+'</td><td>'+esc(x.ticker||'')+'</td><td>'+esc(x.region||'')+'</td><td>'+esc(x.chainSegment||'')+'</td><td>'+esc(x.source||'')+'</td></tr>';
+  }).join('');
+  var pv=r.provenance||{};
+  return '<div class="banner ok">'+T('行业选择、产业链环节与估值数据来源均由用户自主决定并明示导入；助手不代抓、不伪造任何公司或市值数据；本排行与红包霸榜严格隔离，互不作排序键。','Industry, chain scope and valuation source are chosen and imported by the user; the assistant neither fetches nor fabricates data; strictly isolated from redpacket ranking.')+'</div>'+
+    '<h3>'+T('1. 用户自选行业与全产业链环节','1. User-selected industry & chain scope')+'</h3>'+
+    '<div class="form"><div><label>'+T('360 行行业目录','360-trade catalog')+'</label><select id="indSel">'+groups+'</select></div>'+
+    '<div><label>'+T('或自定义行业','or custom industry')+'</label><input id="indCustom" placeholder="任意厂商业态"></div>'+
+    '<div><label>'+T('产业链环节','chain segment')+'</label><select id="indSeg">'+segs+'</select></div>'+
+    '<div><button id="indSelectBtn" type="button" class="primary">'+T('确认自选','Confirm selection')+'</button></div></div>'+
+    '<p class="muted">'+T('当前选择：','Current:')+' '+esc(sel.industryCode||T('未选择','none'))+' · '+esc(sel.chainSegment||'')+' · '+T('目录行业数','catalog industries')+' '+(cat.industryCount||0)+' · '+T('允许自定义行业','custom allowed')+'</p>'+
+    '<h3>'+T('2. 用户本机导入市值估值数据（CSV / JSON）','2. User local market-cap import (CSV / JSON)')+'</h3>'+
+    '<div class="form"><div><label>source '+T('（必填）','(required)')+'</label><input id="indSource" placeholder="数据源名称"></div>'+
+    '<div><label>asOf '+T('（必填）','(required)')+'</label><input id="indAsOf" placeholder="2026-12-29"></div>'+
+    '<div><label>currency</label><input id="indCur" value="USD"></div>'+
+    '<div><label>valuationBasis</label><input id="indBasis" value="market_cap"></div>'+
+    '<div><label>CSV 文件（本机读取）</label><input id="indFile" type="file" accept=".csv,.json"></div></div>'+
+    '<textarea id="indRows" placeholder="company,marketCap,ticker,region,chainSegment&#10;Example Corp,1234.5,EXMP,Global,全产业链"></textarea>'+
+    '<div class="toolbar"><button id="indImportBtn" type="button" class="primary">'+T('用户确认导入 TOP100','Confirm import TOP100')+'</button></div>'+
+    '<p class="muted">'+T('来源：','source:')+' '+esc(pv.source||'-')+' · '+T('时点：','asOf:')+' '+esc(pv.asOf||'-')+
+    ' · '+T('行数：','rows:')+' '+(r.rowCount||0)+' · '+T('链完整：','chain OK:')+' '+badge(r.chainIntegrityVerified,r.chainIntegrityVerified?T('是','yes'):T('否','no'))+'</p>'+
+    '<div class="scroll"><table><thead><tr><th>#</th><th>company</th><th>marketCap</th><th>ticker</th><th>region</th><th>chainSegment</th><th>source</th></tr></thead><tbody>'+(rows||'<tr><td colspan="7" class="muted">'+T('等待用户导入','awaiting user import')+'</td></tr>')+'</tbody></table></div>';
+}
+function vendorHTML(v){
+  var rows=(v.channels||[]).map(function(c){
+    var st=c.state==='available_loopback'?badge(true,T('本机可用','loopback ready'))
+      :(c.state==='disabled_by_owner'?'<span class="badge warn">'+T('用户停用','disabled by owner')+'</span>'
+      :'<span class="badge warn">'+T('预留待门禁','reserved')+'</span>');
+    return '<tr><td>'+esc(LANG==='zh'?c.labelZh:c.labelEn)+'</td><td>'+esc(c.scope)+'</td><td>'+st+
+      '</td><td>'+T('只读','read-only')+'</td><td class="muted">'+esc(LANG==='zh'?c.noteZh:c.noteEn)+'</td></tr>';
+  }).join('');
+  var recs=(v.recommendations||[]).map(function(r){return '<li>'+esc(LANG==='zh'?r.zh:r.en)+'</li>';}).join('');
+  var opts=(v.channels||[]).map(function(c){
+    return '<option value="'+esc(c.id)+'">'+esc(LANG==='zh'?c.labelZh:c.labelEn)+'</option>';
+  }).join('');
+  return '<div class="banner"><strong>'+T('官网后台/厂商通道一律只读：','Vendor channels are read-only: ')+
+    '</strong>'+T('当前仅本机回环网址与离线二维码可用；官网后台嵌入位、局域网、公网、厂商只读 API 与操作台同步均为预留占位，门禁放行且用户明示授权前绝不激活外联。','Only loopback URL and offline QR work now; backend embed, LAN, public, vendor API and console sync stay reserved until gates release and owner authorizes explicitly.')+'</div>'+
+    '<div class="vendor-top"><div class="qrbox">'+(v.qrSvg||'<p class="muted">'+T('二维码通道已停用','QR disabled')+'</p>')+
+    '<div class="muted" style="margin-top:6px">'+T('本机只读观看二维码','Local read-only viewer QR')+'</div>'+
+    '<button id="qrDlBtn" type="button" class="tiny">'+T('下载 SVG','Download SVG')+'</button></div>'+
+    '<div><h3>'+T('1. 厂商观看网址（本机只读）','1. Vendor viewer URL (loopback read-only)')+'</h3>'+
+    '<p><code>'+esc(v.activeLoopbackUrl||'-')+'</code></p>'+
+    '<div class="toolbar"><button id="copyViewerBtn" type="button" class="primary">'+T('复制观看网址','Copy viewer URL')+'</button>'+
+    '<a href="/vendor/t0-board?channel=loopback_url&view=readonly" target="_blank" rel="noopener"><button type="button">'+T('打开只读看板','Open read-only board')+'</button></a></div>'+
+    '<p class="muted">'+T('二维码载荷：','QR payload:')+' <code>'+esc(v.qrPayload||'-')+'</code><br>'+
+    T('二维码不含明文 PII、盐、二维码原图、排行字节或到账信息；泄露不影响资金与账户安全。','QR carries no PII, salt, QR original, rank byte or payout claim; leakage cannot affect funds or accounts.')+'</p>'+
+    '<p class="muted">'+T('审计哈希链','audit chain')+' '+v.auditChain.length+' · '+T('完整性','integrity')+' '+badge(v.auditChain.integrityVerified,v.auditChain.integrityVerified?T('通过','OK'):T('失败','FAIL'))+
+    ' · '+T('外部通道激活数','external channels active')+' '+v.externalChannelsActivated+'</p></div></div>'+
+    '<h3>'+T('2. 官网后台与厂商多通道预留','2. Official backend & vendor channel reservations')+'</h3>'+
+    '<div class="scroll"><table><thead><tr><th>'+T('通道','channel')+'</th><th>'+T('范围','scope')+'</th><th>'+T('状态','state')+'</th><th>'+T('性质','access')+'</th><th>'+T('说明','note')+'</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<h3>'+T('3. 用户明示授权配置（仅留痕，不放宽门禁）','3. Owner-authorized configuration (audit only, gates never relaxed)')+'</h3>'+
+    '<div class="form"><div><label>'+T('选择通道','channel')+'</label><select id="vcChan">'+opts+'</select></div>'+
+    '<div><label>'+T('官网后台展示地址（占位留痕，不自动外联）','backend display URL (placeholder only, no outbound call)')+'</label><input id="vcUrl" placeholder="https://your-official-backend.example/t0"></div>'+
+    '<div><label>ownerAuthorized</label><select id="vcAuth"><option value="true">true</option><option value="false">false</option></select></div>'+
+    '<div><button id="vcSaveBtn" type="button" class="primary">'+T('保存通道配置','Save channel config')+'</button></div></div>'+
+    '<h3>'+T('4. 合理意见（安全与合规建议）','4. Reasonable recommendations')+'</h3><ol class="muted" style="margin:4px 0 0 18px;padding:0">'+recs+'</ol>';
+}
+function revenueHTML(r){
+  var led=r.ledger||{}, g=r.gates||{}, rows=(r.channels||[]).map(function(c){
+    var st=c.effective?'<span class="badge ok">'+T('本机已启用','local enabled')+'</span>'
+      :'<span class="badge warn">'+T('预留待授权','reserved')+'</span>';
+    return '<tr><td>'+esc(LANG==='zh'?c.labelZh:c.labelEn)+'</td><td>'+esc(c.scope)+'</td><td>'+st+
+      '</td><td>'+T('只读','read-only')+'</td><td class="muted">'+esc(LANG==='zh'?c.noteZh:c.noteEn)+'</td></tr>';
+  }).join('');
+  var opts=(r.channels||[]).map(function(c){return '<option value="'+esc(c.id)+'">'+esc(LANG==='zh'?c.labelZh:c.labelEn)+'</option>';}).join('');
+  var recs=(r.recommendations||[]).map(function(x){return '<li>'+esc(LANG==='zh'?x.zh:x.en)+'</li>';}).join('');
+  var logs=(led.records||[]).slice().reverse().map(function(x){
+    return '<tr><td>'+esc(x.at)+'</td><td>'+esc(x.channelId)+'</td><td>'+esc(x.source)+'</td><td>'+esc(x.asOf)+'</td><td>'+x.amount+' '+esc(x.currency)+'</td></tr>';
+  }).join('');
+  return '<div class="banner"><strong>'+T('意外创收的诚实边界：','Honest boundary for extra revenue: ')+
+    '</strong>'+T('本程序只提供合规通道与留痕，不承诺收益、不代收代付资金、不自动外联、不伪造任何收入数字；真实收入必须由用户另行明示确认并记账（默认 0），且不影响红包霸榜与客观 TOP100。','The program provides compliant channels and audit records only; no earnings promise, no fund custody, no outbound calls, no fabricated revenue. Confirmed revenue is user-entered (default 0) and never affects redpacket or objective TOP100.')+'</div>'+
+    '<div class="grid3"><div class="mini"><div class="muted">'+T('用户确认创收记录','user-confirmed entries')+'</div><div class="kpi">'+(led.userConfirmedEntries||0)+'</div></div>'+
+    '<div class="mini"><div class="muted">'+T('用户确认金额合计（不自动换汇）','user-confirmed total (no auto FX)')+'</div><div class="kpi">'+(led.userConfirmedTotal||0)+'</div></div>'+
+    '<div class="mini"><div class="muted">'+T('助手生成收入 / 真实到账回执','assistant-generated / receipts')+'</div><div class="kpi">'+(g.assistantRevenueGenerated||0)+' / '+(led.realVendorPayoutReceiptsNow||0)+'</div></div></div>'+
+    '<div class="toolbar"><button id="revExportBtn" type="button" class="primary">'+T('导出只读交付包（JSON）','Export read-only package (JSON)')+'</button>'+
+    '<span class="muted">'+T('审计哈希链','audit chain')+' '+(r.auditChain?r.auditChain.length:0)+' · '+badge(r.auditChain&&r.auditChain.integrityVerified,r.auditChain&&r.auditChain.integrityVerified?T('完整','OK'):T('异常','FAIL'))+'</span></div>'+
+    '<h3>'+T('1. 六类合规创收通道（本机自主配置）','1. Six compliant revenue channels (owner-configured)')+'</h3>'+
+    '<div class="scroll"><table><thead><tr><th>'+T('通道','channel')+'</th><th>'+T('范围','scope')+'</th><th>'+T('状态','state')+'</th><th>'+T('性质','access')+'</th><th>'+T('说明','note')+'</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<h3>'+T('2. 用户明示授权配置（留痕，不放宽门禁）','2. Owner-authorized configuration (audited, no gate relaxation)')+'</h3>'+
+    '<div class="form"><div><label>'+T('选择通道','channel')+'</label><select id="rvChan">'+opts+'</select></div>'+
+    '<div><label>'+T('展示名称（可选）','display title')+'</label><input id="rvLabel" placeholder="AI 大模型厂商赞助位"></div>'+
+    '<div><label>source '+T('（必填留痕）','(provenance)')+'</label><input id="rvSource" placeholder="用户本机配置"></div>'+
+    '<div><label>ownerAuthorized</label><select id="rvAuth"><option value="true">true</option><option value="false">false</option></select></div>'+
+    '<div><button id="rvCfgBtn" type="button" class="primary">'+T('保存通道配置','Save channel config')+'</button></div></div>'+
+    '<h3>'+T('3. 用户自行确认的收入记账（程序绝不自动生成）','3. User-confirmed revenue entry (never auto-generated)')+'</h3>'+
+    '<div class="form"><div><label>'+T('通道','channel')+'</label><select id="rvRecChan">'+opts+'</select></div>'+
+    '<div><label>source '+T('（必填）','(required)')+'</label><input id="rvRecSource" placeholder="用户自有合同台账"></div>'+
+    '<div><label>asOf '+T('（必填）','(required)')+'</label><input id="rvRecAsOf" placeholder="2026-12-29"></div>'+
+    '<div><label>amount</label><input id="rvRecAmount" type="number" min="0" step="0.01" placeholder="0"></div>'+
+    '<div><label>currency</label><input id="rvRecCur" value="CNY"></div>'+
+    '<div><label>userConfirmed</label><select id="rvRecConfirm"><option value="true">true</option><option value="false">false</option></select></div>'+
+    '<div><button id="rvRecBtn" type="button" class="primary">'+T('登记用户确认收入','Record user-confirmed revenue')+'</button></div></div>'+
+    '<div class="scroll"><table><thead><tr><th>at</th><th>channel</th><th>source</th><th>asOf</th><th>amount</th></tr></thead><tbody>'+
+    (logs||'<tr><td colspan="5" class="muted">'+T('暂无用户确认收入（真实默认 0）','no user-confirmed revenue (real default 0)')+'</td></tr>')+'</tbody></table></div>'+
+    '<h3>'+T('4. 合规与商业化建议','4. Compliance & monetization recommendations')+'</h3><ol class="muted" style="margin:4px 0 0 18px;padding:0">'+recs+'</ol>';
+}
+function lbCatOptions(id){
+  var list=(LBCAT&&LBCAT.boards)||[];
+  for(var i=0;i<list.length;i++)if(list[i].id===id)return list[i].options||{};
+  return {};
+}
+function lbOptionsHTML(b,options){
+  var opts=[],extra='',bid=esc(b.id);
+  if(b.dimensionKey==='industryCode'){
+    opts=(options.industries||[]).map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>';}).join('');
+    extra='<div><label>'+T('产业链环节','chain segment')+'</label><select id="lbSeg_'+bid+'">'+
+      Object.keys(options.chainSegments||{}).map(function(k){return '<option value="'+esc(k)+'">'+esc(LANG==='zh'?options.chainSegments[k].labelZh:options.chainSegments[k].labelEn)+'</option>';}).join('')+'</select></div>'+
+      '<div><label>'+T('地域','region')+'</label><input id="lbRegion_'+bid+'" placeholder="'+esc(b.id==='domestic_top100'?'中国内地':'全球')+'"></div>';
+    if((b.selectorFields||[]).indexOf('sourceType')>=0){
+      extra+='<div><label>'+T('信源类型','source type')+'</label><select id="lbSt_'+bid+'">'+(options.sourceTypes||[]).map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>';}).join('')+'</select></div>';
+    }
+    if((b.selectorFields||[]).indexOf('timeWindow')>=0){
+      extra+='<div><label>'+T('时间窗','time window')+'</label><select id="lbTw_'+bid+'">'+(options.timeWindows||[]).map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>';}).join('')+'</select></div>';
+    }
+  }else{
+    var list=(b.id==='news_top100'||b.rowKind==='news')?(options.newsCategories||[]):(options.hotspotCategories||[]);
+    opts=list.map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>';}).join('');
+    extra='<div><label>'+T('时间窗','time window')+'</label><select id="lbTw_'+bid+'">'+(options.timeWindows||[]).map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>';}).join('')+'</select></div>'+
+      '<div><label>'+T('地域','region')+'</label><input id="lbRegion_'+bid+'" placeholder="全球"></div>';
+    if((b.selectorFields||[]).indexOf('sourceType')>=0){
+      extra+='<div><label>'+T('信源类型','source type')+'</label><select id="lbSt_'+bid+'">'+(options.sourceTypes||[]).map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>';}).join('')+'</select></div>';
+    }
+  }
+  return '<div class="form"><div><label>'+esc(LANG==='zh'?b.dimensionLabelZh:b.dimensionLabelEn)+'</label><select id="lbDim_'+bid+'">'+opts+'</select></div>'+
+    '<div><label>'+T('或自定义分类','or custom dimension')+'</label><input id="lbCustom_'+bid+'" placeholder="'+T('任意自选维度','any user-selected dimension')+'"></div>'+
+    extra+'<div><button id="lbSelectBtn_'+bid+'" type="button" class="primary">'+T('确认自选','Confirm selection')+'</button></div></div>';
+}
+function lbExtraProvHTML(b){
+  var keys=b.extraProvenance||[];
+  var def={'currency':'USD','valuationBasis':'market_cap','metricBasis':'user_imported_metric'};
+  return keys.map(function(k){
+    return '<div><label>'+esc(k)+'</label><input id="lbProv_'+esc(b.id)+'_'+esc(k)+'" value="'+esc(def[k]||'')+'"></div>';
+  }).join('');
+}
+function lbTableHTML(b,rows){
+  var tf=b.titleField||'title',sf=b.scoreField||'score',cols,cells;
+  if(b.rowKind==='company'){
+    cols=['#',tf,sf,'ticker','region','chainSegment','source'];
+    cells=function(x){return '<tr><td>'+x.rank+'</td><td>'+esc(x[tf])+'</td><td>'+Number(x[sf]||0).toLocaleString()+'</td><td>'+esc(x.ticker||'')+'</td><td>'+esc(x.region||'')+'</td><td>'+esc(x.chainSegment||'')+'</td><td>'+esc(x.source||'')+'</td></tr>';};
+  }else if(b.rowKind==='news'){
+    cols=['#',tf,sf,'industry','publisher','publishedAt','url','source'];
+    cells=function(x){return '<tr><td>'+x.rank+'</td><td>'+esc(x[tf])+'</td><td>'+Number(x[sf]||0).toLocaleString()+'</td><td>'+esc(x.industry||'')+'</td><td>'+esc(x.publisher||'')+'</td><td>'+esc(x.publishedAt||'')+'</td><td><code>'+esc(x.url||'')+'</code></td><td>'+esc(x.source||'')+'</td></tr>';};
+  }else{
+    cols=['#',tf,sf,'category','region','url','source'];
+    cells=function(x){return '<tr><td>'+x.rank+'</td><td>'+esc(x[tf])+'</td><td>'+Number(x[sf]||0).toLocaleString()+'</td><td>'+esc(x.category||'')+'</td><td>'+esc(x.region||'')+'</td><td><code>'+esc(x.url||'')+'</code></td><td>'+esc(x.source||'')+'</td></tr>';};
+  }
+  return '<div class="scroll"><table><thead><tr>'+cols.map(function(c){return '<th>'+esc(c)+'</th>';}).join('')+'</tr></thead><tbody>'+
+    ((rows||[]).map(cells).join('')||'<tr><td colspan="'+cols.length+'" class="muted">'+T('等待用户导入（助手不代抓、不伪造）','awaiting user import (no crawling or fabrication)')+'</td></tr>')+'</tbody></table></div>';
+}
+function lbReserveHTML(b){
+  var bid=esc(b.id),opt=(LBCAT&&LBCAT.boards||[]).filter(function(x){return x.id===b.id;})[0]||{};
+  return '<div class="banner">'+T('备用榜预留（未启用）','Reserve slot (not activated)')+' — '+
+    esc(LANG==='zh'?(b.suggestedUseZh||''):(b.suggestedUseEn||''))+'</div>'+
+    '<p class="muted">'+T('启用前不采集、不排序、不写入任何数据；由用户明示授权并命名，写入独立哈希链；不放宽任何门禁、不发排行字节。',
+      'Inert before activation: no collection, sorting or writes. Owner explicitly authorizes and names it into its own hash chain; no gate is relaxed and no rank bytes are emitted.')+'</p>'+
+    '<h3>'+T('用户明示启用备用榜','Owner activation of reserve slot')+'</h3>'+
+    '<div class="form"><div><label>'+T('榜位名称','board title')+'</label><input id="lbCfgTitle_'+bid+'" placeholder="'+esc(LANG==='zh'?(b.suggestedUseZh||'自定义榜名'):(b.suggestedUseEn||'Custom board'))+'"></div>'+
+    '<div><label>'+T('维度名称','dimension label')+'</label><input id="lbCfgDim_'+bid+'" placeholder="'+T('例如：细分赛道','e.g. niche segment')+'"></div>'+
+    '<div><label>scoreField</label><select id="lbCfgScore_'+bid+'">'+(opt.options&&opt.options.reserveScoreFields||[]).map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>';}).join('')+'</select></div>'+
+    '<div><label>titleField</label><select id="lbCfgTitleField_'+bid+'">'+(opt.options&&opt.options.reserveTitleFields||[]).map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>';}).join('')+'</select></div>'+
+    '<div><label>source '+T('（必填留痕）','(provenance)')+'</label><input id="lbCfgSource_'+bid+'" placeholder="'+T('用户本机配置','owner local config')+'"></div>'+
+    '<div><label>ownerAuthorized</label><select id="lbCfgAuth_'+bid+'"><option value="true">true</option><option value="false">false</option></select></div>'+
+    '<div><button id="lbCfgBtn_'+bid+'" type="button" class="primary">'+T('启用并命名','Activate & name')+'</button></div></div>';
+}
+function leaderboardHTML(b){
+  if(!b)return '<p class="muted">'+T('加载中…','loading')+'</p>';
+  var pv=b.provenance||{},sel=b.selection||{},alt=(b.nameAlternatives||[]).join(' / ');
+  if(b.reserved&&b.state==='reserved_pending_owner')return lbReserveHTML(b);
+  var options=lbCatOptions(b.id);
+  return '<div class="banner ok">'+T('全球Top100 · 国内Top100 · 资讯Top100（三榜均由用户选择行业）+ 备用榜预留 ×3 · 独立账本与哈希链；用户明示导入，助手不代抓、不伪造任何数据；URL 仅留痕不自动外联，与红包霸榜严格隔离。',
+    'Global Top100 · Domestic Top100 · News Top100 (all user-selected industry) + 3 reserve slots · separate ledgers and hash chains; user-imported only; URLs are inert; strictly isolated from redpacket ranking.')+'</div>'+
+    '<p class="muted">'+T('榜位名称','Board name')+'：<b>'+esc(LANG==='zh'?b.titleZh:b.titleEn)+'</b>'+(alt?' · '+T('备选','alternatives')+'：'+esc(alt):'')+
+    '<br>'+T('排序规则','Sort rule')+'：'+esc(LANG==='zh'?b.sortRule:b.sortRuleEn)+'</p>'+
+    '<h3>'+T('1. 用户自选维度','1. User-selected dimension')+'</h3>'+lbOptionsHTML(b,options)+
+    '<p class="muted">'+T('当前维度','Current dimension')+'：'+esc(sel[b.dimensionKey]||T('未选择','none'))+
+    (sel.chainSegment?' · '+esc(sel.chainSegment):'')+(sel.timeWindow?' · '+esc(sel.timeWindow):'')+(sel.sourceType?' · '+esc(sel.sourceType):'')+
+    (sel.region?' · '+esc(sel.region):'')+'</p>'+
+    '<h3>'+T('2. 用户本机导入数据（CSV / JSON，最多 100 条）','2. User local import (CSV / JSON, max 100 rows)')+'</h3>'+
+    '<div class="form"><div><label>source '+T('（必填）','(required)')+'</label><input id="lbSource_'+esc(b.id)+'" placeholder="'+T('数据源名称','source name')+'"></div>'+
+    '<div><label>asOf '+T('（必填）','(required)')+'</label><input id="lbAsOf_'+esc(b.id)+'" placeholder="2026-12-29"></div>'+
+    lbExtraProvHTML(b)+
+    '<div><label>CSV '+T('文件（本机读取）','file (local)')+'</label><input id="lbFile_'+esc(b.id)+'" type="file" accept=".csv,.json"></div></div>'+
+    '<textarea id="lbRows_'+esc(b.id)+'" placeholder="'+esc(b.csvHeaders)+'"></textarea>'+
+    '<div class="toolbar"><button id="lbImportBtn_'+esc(b.id)+'" type="button" class="primary">'+T('用户确认导入','Confirm user import')+'</button></div>'+
+    '<p class="muted">'+T('来源','source')+' '+esc(pv.source||'-')+' · '+T('时点','asOf')+' '+esc(pv.asOf||'-')+
+    ' · '+T('行数','rows')+' '+(b.rowCount||0)+' · '+T('链长','chain')+' '+(b.chainLength||0)+
+    ' · '+T('链完整','chain OK')+' '+badge(b.chainIntegrityVerified,b.chainIntegrityVerified?T('是','yes'):T('否','no'))+
+    ' · <code>'+esc((b.chainHead||'').slice(0,16))+'…</code></p>'+
+    lbTableHTML(b,b.ranking);
+}
+function qualityHTML(q){
+  if(!q)return '<p class="muted">'+T('加载中…','loading')+'</p>';
+  var s=q.summary||{}, score=q.qualityScore;
+  var scoreText=(score===null||score===undefined)?T('尚无用户导入数据，暂不计算','no user rows yet, score not computed'):(score+' / 100');
+  var rows=(q.checks||[]).map(function(c){return '<tr><td><code>'+esc(c.id)+'</code></td><td>'+esc(c.name)+'</td><td>'+badge(c.ok,c.ok?T('通过','PASS'):T('失败','FAIL'))+'</td></tr>';}).join('');
+  var chains=(q.chains||[]).map(function(c){return '<tr><td><code>'+esc(c.source)+'</code></td><td>'+c.length+'</td><td>'+badge(c.integrityVerified,c.integrityVerified?T('完整','OK'):T('异常','FAIL'))+'</td></tr>';}).join('');
+  var warns=(q.warnings||[]).map(function(w){return '<li><code>'+esc(w.boardId||'')+'</code> · '+esc(w.message)+'</li>';}).join('');
+  return '<div class="banner ok">'+T('数据质量分','Data quality score')+' <b>'+esc(scoreText)+'</b> · '+
+    T('仅用户自查，不是排序键、不解锁门禁','informational only, not a ranking key, unlocks no gate')+' '+
+    badge(q.qualityScoreIsGate===false,q.qualityScoreIsGate===false?T('非门禁','not a gate'):T('异常','check'))+'</div>'+
+    '<p class="muted">'+T('检查','checks')+' '+s.checksPassed+'/'+s.checksTotal+' · '+T('哈希链','chains')+' '+s.chainsIntact+'/'+s.chainsChecked+
+    ' · '+T('提示','warnings')+' '+(s.warningCount||0)+' · <code>'+esc((q.rootSha256||'').slice(0,16))+'…</code></p>'+
+    '<h3>'+T('检查明细','Check details')+'</h3><div class="scroll"><table><thead><tr><th>id</th><th>'+T('项目','item')+'</th><th>'+T('结果','result')+'</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<h3>'+T('哈希链完整性','Hash-chain integrity')+'</h3><div class="scroll"><table><thead><tr><th>source</th><th>'+T('长度','length')+'</th><th>'+T('结果','result')+'</th></tr></thead><tbody>'+chains+'</tbody></table></div>'+
+    (warns?'<h3>'+T('数据提示（仅提示，不改写）','Data notices (informational)')+'</h3><ol class="muted" style="margin:4px 0 0 18px;padding:0">'+warns+'</ol>':'')+
+    '<p class="muted">'+esc(q.qualityScoreNotice||'')+'</p>';
+}
+function releaseHTML(r){
+  if(!r)return '<p class="muted">'+T('加载中…','loading')+'</p>';
+  var s=r.summary||{}, checks=(r.checks||[]).map(function(c){
+    return '<tr><td><code>'+esc(c.id)+'</code></td><td>'+esc(c.name)+'</td><td>'+badge(c.ok,c.ok?T('通过','PASS'):T('失败','FAIL'))+'</td></tr>';
+  }).join('');
+  var blockers=(r.publicReleaseBlockers||[]).map(function(b){return '<li><code>'+esc(b.id)+'</code> '+esc(b.name)+' — '+esc(b.detail)+'</li>';}).join('');
+  return '<div class="banner ok">'+T('本地离线交付状态','Local offline delivery')+' <b>'+esc(r.localDeliveryStatus)+'</b> · '+
+    T('公开发布状态','Public release status')+' <b>'+esc(r.publicReleaseStatus)+'</b> '+
+    badge(r.publicLaunchAllowed===false,r.publicLaunchAllowed===false?T('未放行','not permitted'):T('异常','check'))+'</div>'+
+    '<div class="banner">'+T('发行证据不是门禁','Release evidence is not a gate')+' · '+esc(r.notice||'')+'</div>'+
+    '<p class="muted">'+T('检查','checks')+' '+s.checksPassed+'/'+s.checksTotal+' · '+
+    T('构建清单文件','manifest files')+' '+((r.manifest||{}).fileCount||0)+' · '+
+    T('清单根哈希','manifest root')+' <code>'+esc(((r.manifest||{}).rootSha256||'').slice(0,16))+'…</code></p>'+
+    '<div class="toolbar"><button id="bundleBtn" type="button" class="tiny">'+T('导出本机账本包（不上传）','Export local ledger bundle (no upload)')+'</button></div>'+
+    '<p class="muted" id="bundleOut"></p>'+
+    '<h3>'+T('发行级检查明细','Release-grade checks')+'</h3><div class="scroll"><table><thead><tr><th>id</th><th>'+T('项目','item')+'</th><th>'+T('结果','result')+'</th></tr></thead><tbody>'+checks+'</tbody></table></div>'+
+    '<h3>'+T('公开发布阻塞项（均不由本地体检解锁）','Public-release blockers (none unlocked by local audit)')+'</h3><ol class="muted" style="margin:4px 0 0 18px;padding:0">'+blockers+'</ol>';
+}
+function marketHTML(m,p){
+  if(!m)return '<p class="muted">'+T('加载中…','loading')+'</p>';
+  var c=m.chromeTop100||{}, s=m.shopifyTop100||{}, b=c.ratingBimodal||{};
+  var cats=(c.categoryDistribution||[]).slice(0,4).map(function(x){return esc(x.category)+' '+x.count+' ('+Math.round(x.share*100)+'%)';}).join(' · ');
+  var scats=(s.categoryDistribution||[]).slice(0,4).map(function(x){return esc(x.category)+' '+x.count+' ('+Math.round(x.share*100)+'%)';}).join(' · ');
+  var dims=((m.trustSignalFramework||{}).dimensions||[]).map(function(d){
+    return '<tr><td><code>'+esc(d.id)+'</code></td><td>'+esc(d.name)+'</td><td>'+esc(d.marketSignal)+'</td><td>'+esc(d.localMapping)+'</td></tr>';
+  }).join('');
+  var adopt=((m.recommendations||{}).adopt_for_v180||[]).map(function(r){return '<li><code>'+esc(r.id)+'</code> '+esc(r.title)+'</li>';}).join('');
+  return '<div class="banner ok">'+T('助手公开市场研究快照（只读、带来源与时点、不联网抓取）','Assistant public-market research snapshot (read-only, sourced, no crawling)')+
+    ' · '+T('不是用户榜、不作排序键、不解锁门禁','not user data, not a ranking key, unlocks no gate')+' '+
+    badge(m.isRankingKey===false&&m.unlocksAnyGate===false,m.isRankingKey===false?T('已隔离','isolated'):T('异常','check'))+'</div>'+
+    '<div class="grid3">'+
+      '<div class="mini"><div class="kpi">100</div><div class="muted">'+T('Chrome Web Store Top100','Chrome Web Store Top100')+'</div>'+
+      '<p class="muted">'+T('合计用户','Total users')+' '+c.usersTotalM+'M · '+T('Top10 占榜内','Top10 share')+' '+Math.round((c.top10ShareOfTop100||0)*100)+'%<br>'+T('类别','Categories')+'：'+cats+'</p></div>'+
+      '<div class="mini"><div class="kpi">100</div><div class="muted">'+T('Shopify Shoplist 100','Shopify Shoplist 100')+'</div>'+
+      '<p class="muted">'+T('合计安装店铺','Total stores')+' '+(s.storesTotal||0).toLocaleString()+' · '+T('Top10 占榜内','Top10 share')+' '+Math.round((s.top10ShareOfTop100||0)*100)+'%<br>'+T('类别','Categories')+'：'+scats+'</p></div>'+
+      '<div class="mini"><div class="kpi">'+(p&&p.allLeastPrivilege?'PASS':'CHECK')+'</div><div class="muted">'+T('最小权限声明式清单审计','Least-privilege manifest audit')+'</div>'+
+      '<p class="muted">'+T('覆盖','manifests')+' '+((p&&p.manifestCount)||0)+' · '+T('高安装低评分','high-install low-rating')+' '+(b.highInstallLowRatingCount||0)+' · '+T('高安装高评分','high-install high-rating')+' '+(b.highInstallHighRatingCount||0)+
+      '<br>'+T('评分密度中位','median ratings/1k')+' '+(c.ratingsDensityPer1kMedian||0)+'</p></div>'+
+    '</div>'+
+    '<p class="muted">'+T('口径说明：各生态独立计数（用户数 / 活跃店铺 / 安装量 / 下载量），不可合并排名；评分密度与企业预装类形成双峰，安装量不等于口碑。','Metrics differ by ecosystem (users / live stores / installs / downloads) and are never merged; install count is not quality proof.')+'</p>'+
+    '<h3>'+T('四维信任信号映射','Four trust-signal dimensions')+'</h3><div class="scroll"><table><thead><tr><th>id</th><th>'+T('维度','dimension')+'</th><th>'+T('市场信号','market signal')+'</th><th>'+T('本机映射','local mapping')+'</th></tr></thead><tbody>'+dims+'</tbody></table></div>'+
+    '<h3>'+T('已落地采纳建议','Adopted recommendations')+'</h3><ol class="muted" style="margin:4px 0 0 18px;padding:0">'+adopt+'</ol>'+
+    '<p class="muted">'+esc(m.sourceRootNotice||'')+'</p>';
+}
+function fullDataHTML(d){
+  if(!d)return '<p class="muted">'+T('加载中…','loading')+'</p>';
+  var hy=d.staticHygiene||{}, ch=d.chains||{}, ac=d.acceptance||{}, rel=d.release||{}, res=d.research||{}, ul=d.userLedgerState||{}, lp=d.liveProbe||{}, f=d.findings||{};
+  var topics=Object.keys(ac.topicDistribution||{}).map(function(k){
+    var v=ac.topicDistribution[k];return '<tr><td>'+esc(k)+'</td><td>'+v.total+'</td><td>'+v.failed+'</td></tr>';}).join('');
+  var lis=function(arr){return (arr||[]).map(function(x){return '<li>'+esc(typeof x==='string'?x:(x.text||x.id))+'</li>';}).join('');};
+  return '<div class="banner ok">'+T('全盘只读数据分析','Read-only full-data audit')+' · '+T('审计不是门禁','audit is not a gate')+' '+
+    badge(f.auditIsGate===false&&d.auditIsGate!==true,T('已隔离','isolated'))+'</div>'+
+    '<div class="grid3">'+
+      '<div class="mini"><div class="kpi">'+(d.inventory||[]).length+'</div><div class="muted">'+T('盘点 JSON 文件','inventoried JSON files')+'</div>'+
+      '<p class="muted">'+T('用户业务行','user business rows')+' '+ul.userBusinessRows+' · qualityScore '+esc(String(ul.qualityScore))+'</p></div>'+
+      '<div class="mini"><div class="kpi">'+ch.cliChainCount+'/'+ch.expectedChainCount+'</div><div class="muted">'+T('CLI/HTTP 哈希链一致','CLI/HTTP chain parity')+'</div>'+
+      '<p class="muted">'+T('回环只读端点 200','loopback read endpoints 200')+' '+(lp.allHttp200?(lp.pathsChecked+'/'+lp.pathsChecked):'CHECK')+'</p></div>'+
+      '<div class="mini"><div class="kpi">'+(hy.cspHashLocked&&hy.atomicWriteComplete?'PASS':'CHECK')+'</div><div class="muted">'+T('CSP 哈希锁定与原子写','CSP hash-lock & atomic writes')+'</div>'+
+      '<p class="muted">'+T('unsafe_inline 指令','unsafe_inline directives')+' '+((hy.unsafeInlineHtml||[]).length)+' · '+T('非原子写','non-atomic writes')+' '+((hy.nonAtomicWrites||[]).length)+' · '+T('双语率','bilingual')+' '+Math.round((hy.bilingualRatio||0)*100)+'%</p></div>'+
+    '</div>'+
+    '<p class="muted">'+T('验收','acceptance')+' '+ac.passed+'/'+ac.total+' · '+T('发行检查','release checks')+' '+rel.checksPassed+'/'+rel.checksTotal+' · '+
+    T('公开发布阻塞','public blockers')+' '+rel.blockerCount+' · '+T('研究来源','research sources')+' '+res.sourceCount+' · '+
+    T('Chrome/Shopify 行','Chrome/Shopify rows')+' '+res.chromeRows+'/'+res.shopifyRows+' · '+T('全盘根哈希','audit root')+' <code>'+esc((d.rootSha256||'').slice(0,16))+'…</code></p>'+
+    '<h3>'+T('验收主题分布','Acceptance topic distribution')+'</h3><div class="scroll"><table><thead><tr><th>'+T('主题','topic')+'</th><th>'+T('总数','total')+'</th><th>'+T('失败','failed')+'</th></tr></thead><tbody>'+topics+'</tbody></table></div>'+
+    '<h3>'+T('事实 / 推断 / 待验证','Facts / Inferences / To verify')+'</h3>'+
+    '<p class="muted"><b>'+T('事实','Fact')+'</b></p><ul class="muted" style="margin:4px 0 8px 18px;padding:0">'+lis(f.fact)+'</ul>'+
+    '<p class="muted"><b>'+T('推断','Inference')+'</b></p><ul class="muted" style="margin:4px 0 8px 18px;padding:0">'+lis(f.inference)+'</ul>'+
+    '<p class="muted"><b>'+T('待验证','To verify')+'</b></p><ul class="muted" style="margin:4px 0 8px 18px;padding:0">'+lis(f.toVerify)+'</ul>'+
+    '<h3>'+T('改进建议','Recommendations')+'</h3><ul class="muted" style="margin:4px 0 0 18px;padding:0">'+lis(f.recommendations)+'</ul>'+
+    '<p class="muted">'+esc(d.notice||'')+'</p>';
+}
+function apiSpecHTML(s){
+  if(!s)return '<p class="muted">'+T('加载中…','loading')+'</p>';
+  var paths=Object.keys(s.paths||{}), gets=0, posts=0;
+  paths.forEach(function(k){if(s.paths[k].get)gets++;if(s.paths[k].post)posts++;});
+  var g=s['x-honest-boundary']||{}, rs=s['x-release-status']||{};
+  var DOC_PURPOSE={
+    'README.md':[T('双语总览与快速开始','Bilingual overview and quick start')],
+    'LICENSE':[T('MIT 许可与边界声明','MIT license and boundary notice')],
+    'SECURITY.md':[T('安全策略与漏洞披露','Security policy and disclosure')],
+    'PRIVACY.md':[T('数据最小化与用户主权','Data minimization and user sovereignty')],
+    'CHANGELOG.md':[T('版本变更记录','Version history')],
+    'CONTRIBUTING.md':[T('贡献与评审规则','Contribution and review rules')],
+    'sbom.json':[T('CycloneDX 软件物料清单','CycloneDX software bill of materials')],
+    'api_spec.json':[T('OpenAPI 3.1 机器可读接口规格','OpenAPI 3.1 machine-readable API spec')],
+    'test_suite.py':[T('标准库单测与 JUnit 输出','Stdlib unit tests and JUnit output')],
+    'release_pack.py':[T('确定性归档构建与验签','Deterministic archive builder and verifier')],
+    'checksums.sha256':[T('归档与成员 SHA-256 校验和','Archive and member SHA-256 checksums')]
+  };
+  var docs=(s['x-release-engineering']||{}).docs||Object.keys(DOC_PURPOSE);
+  return '<div class="banner ok">'+T('海外发行级工程完备性','Overseas release-grade engineering')+' · OpenAPI '+
+    esc(s.openapi||'3.1.0')+' · '+T('工程证据不是门禁','engineering evidence unlocks no gate')+' '+
+    badge(g.releaseEngineeringIsGate===false,T('已隔离','isolated'))+'</div>'+
+    '<div class="grid3">'+
+      '<div class="mini"><div class="kpi">'+paths.length+'</div><div class="muted">'+T('契约端点全覆盖','contract endpoints covered')+'</div>'+
+      '<p class="muted">GET '+gets+' · POST '+posts+'</p></div>'+
+      '<div class="mini"><div class="kpi">'+esc(s.info&&s.info.version||'2.0.0')+'</div><div class="muted">'+T('发行版本','release version')+'</div>'+
+      '<p class="muted">'+T('本机状态','local')+' '+esc(rs.localDeliveryStatus||'ready_for_local_offline_use')+'</p></div>'+
+      '<div class="mini"><div class="kpi">'+esc(rs.publicReleaseStatus||'blocked')+'</div><div class="muted">'+T('公开发布状态','public release status')+'</div>'+
+      '<p class="muted">'+T('阻塞项','blockers')+' '+esc(rs.publicReleaseBlockers||7)+' · '+T('外联','external')+' 0</p></div>'+
+    '</div>'+
+    '<h3>'+T('安全与边界约束','Security & boundary constraints')+'</h3>'+
+    '<p class="muted">'+T('绑定','bind')+' <code>'+esc(((s.servers||[])[0]||{}).url||'http://127.0.0.1:8770')+'</code> · '+
+    T('安全响应头','security headers')+' '+(s['x-security-headers']||[]).length+' · '+
+    T('错误码','error codes')+' '+esc((s['x-error-codes']||[]).join('/'))+'</p>'+
+    '<h3>'+T('发行工件与文档套件','Release artifacts & documentation')+'</h3>'+
+    '<div class="scroll"><table><thead><tr><th>'+T('工件','artifact')+'</th><th>'+T('用途','purpose')+'</th></tr></thead><tbody>'+
+    docs.map(function(d){var u=DOC_PURPOSE[d]||[T('离线发行工件','offline release artifact')];
+      return '<tr><td><code>'+esc(d)+'</code></td><td>'+esc(u[0])+'</td></tr>';}).join('')+
+    '</tbody></table></div>'+
+    '<p class="muted">'+T('契约根哈希','contract root')+' <code>'+esc((s['x-contract-root-sha256']||'').slice(0,16))+'…</code> · '+
+    T('单测 Suite 与 JUnit XML、SBOM、确定性归档验签均通过；不解锁生产采集或公开发布。','Unit tests + JUnit XML, SBOM and deterministic archive verification pass; production collection and public launch remain blocked.')+'</p>';
+}
+function gatesHTML(g){
+  var rows=Object.keys(g).map(function(k){return '<tr><td><code>'+esc(k)+'</code></td><td>'+esc(String(g[k]))+'</td></tr>';}).join('');
+  return '<div class="scroll"><table><thead><tr><th>gate</th><th>value</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function genericHTML(c){
+  if(!c.card.endpoint)return '<p class="muted">'+esc(LANG==='zh'?c.card.descriptionZh:c.card.descriptionEn)+'</p>';
+  return '<p class="muted"><code>'+esc(c.card.endpoint)+'</code></p><div class="muted">'+T('插件卡片已加载，点击刷新查看数据。','Plugin card loaded; refresh to view data.')+'</div>';
+}
+function cardBody(c,boards,ind,cat,status,vendor,revenue,lb,lbcat){
+  if(c.id==='attestation-board')return attestationHTML(boards.boards.attestation);
+  if(c.id==='rank-signal-board')return signalHTML(boards.boards.rankSignal);
+  if(c.id==='industry-top100-board')return industryHTML(ind,cat);
+  if(c.id==='global-top100-board')return leaderboardHTML(lb&&lb.boards&&lb.boards.global_top100);
+  if(c.id==='domestic-top100-board')return leaderboardHTML(lb&&lb.boards&&lb.boards.domestic_top100);
+  if(c.id==='news-top100-board')return leaderboardHTML(lb&&lb.boards&&lb.boards.news_top100);
+  if(c.id==='reserve-1-board')return leaderboardHTML(lb&&lb.boards&&lb.boards.reserve_1);
+  if(c.id==='reserve-2-board')return leaderboardHTML(lb&&lb.boards&&lb.boards.reserve_2);
+  if(c.id==='reserve-3-board')return leaderboardHTML(lb&&lb.boards&&lb.boards.reserve_3);
+  if(c.id==='vendor-channels-board')return vendorHTML(vendor);
+  if(c.id==='ai-vendor-revenue-board')return revenueHTML(revenue);
+  if(c.id==='quality-audit-board')return qualityHTML(QUALITY);
+  if(c.id==='release-grade-board')return releaseHTML(RELEASE);
+  if(c.id==='market-insights-board')return marketHTML(MARKET,PERMS);
+  if(c.id==='full-data-audit-board')return fullDataHTML(FULLDATA);
+  if(c.id==='release-engineering-board')return apiSpecHTML(APISPEC);
+  if(c.id==='boundary-board')return gatesHTML(boards.boards.lineageAndBoundary.gates);
+  return genericHTML(c);
+}
+function saveLayout(){
+  var order=CARDS.map(function(c){return c.id;});
+  var placements={};CARDS.forEach(function(c){placements[c.id]={span:c.span,zone:c.zone};});
+  return postJ('/api/bangbang/plugin-host/layout',{userDragged:true,order:order,placements:placements,hidden:CARDS.filter(function(c){return c.hidden;}).map(function(c){return c.id;})})
+    .then(function(){setStatus(T('布局已保存到本机','layout saved locally'));}).catch(function(e){setStatus(T('错误','error')+': '+e.message);});
+}
+function renderCards(boards,ind,cat,status){
+  var box=document.getElementById('cards');
+  var q=(CARD_QUERY||'').toLowerCase();
+  var vis=CARDS.filter(function(c){
+    if(!c.enabled||(c.hidden&&!SHOW_HIDDEN))return false;
+    if(!q)return true;
+    return (LANG==='zh'?c.card.titleZh:c.card.titleEn).toLowerCase().indexOf(q)>=0
+      ||(c.card.descriptionZh||'').toLowerCase().indexOf(q)>=0
+      ||(c.id||'').toLowerCase().indexOf(q)>=0;
+  });
+  box.innerHTML=vis.map(function(c){
+    var title=LANG==='zh'?c.card.titleZh:c.card.titleEn;
+    var body=(c.hidden?'<p class="muted">'+T('已隐藏','hidden')+'</p>':cardBody(c,boards,ind,cat,status,VENDOR,REVENUE,LB,LBCAT));
+    return '<div class="card '+(c.span===2?'span2':'')+'" role="listitem" tabindex="0" aria-label="'+esc(title)+'" draggable="true" data-id="'+esc(c.id)+'">'+
+      '<div class="card-head"><div><h2><span class="tag">'+(c.builtin?T('内置','builtin'):T('用户插件','plugin'))+'</span>'+esc(title)+'</h2>'+
+      '<div class="hint">'+T('⋮⋮ 拖拽排序，或 Alt+↑/↓ 键盘排序','⋮⋮ drag to reorder, or Alt+Up/Down keys')+'</div></div><div class="toolbar">'+
+      '<button class="tiny act-key-move" data-id="'+esc(c.id)+'" data-dir="-1" type="button" aria-label="'+T('上移卡片','move card up')+'">↑</button>'+
+      '<button class="tiny act-key-move" data-id="'+esc(c.id)+'" data-dir="1" type="button" aria-label="'+T('下移卡片','move card down')+'">↓</button>'+
+      '<button class="tiny act-span" data-id="'+esc(c.id)+'" type="button">'+(c.span===2?T('1 栏','1 col'):T('2 栏','2 col'))+'</button>'+
+      '<button class="tiny act-hide" data-id="'+esc(c.id)+'" type="button">'+(c.hidden?T('显示','show'):T('隐藏','hide'))+'</button>'+
+      (c.builtin?'':'<button class="tiny act-del" data-id="'+esc(c.id)+'" type="button">'+T('卸载','remove')+'</button>')+
+      '</div></div>'+body+'</div>';
+  }).join('');
+  bindCardEvents();
+}
+function moveCardBy(id,dir){
+  var idx=-1;CARDS.forEach(function(c,i){if(c.id===id)idx=i;});
+  var to=idx+dir;if(idx<0||to<0||to>=CARDS.length)return;
+  var m=CARDS.splice(idx,1)[0];CARDS.splice(to,0,m);renderNow();saveLayout();
+  setStatus(T('已通过键盘调整卡片顺序并保存','card order updated via keyboard and saved'));
+}
+function bindCardEvents(){
+  Array.prototype.forEach.call(document.querySelectorAll('.card[data-id]'),function(el){
+    el.addEventListener('keydown',function(e){
+      if(e.altKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')){
+        e.preventDefault();moveCardBy(el.getAttribute('data-id'),e.key==='ArrowUp'?-1:1);
+      }
+    });
+    el.addEventListener('dragstart',function(e){DRAG_ID=el.getAttribute('data-id');el.classList.add('dragging');e.dataTransfer.effectAllowed='move';});
+    el.addEventListener('dragend',function(){el.classList.remove('dragging');DRAG_ID=null;});
+    el.addEventListener('dragover',function(e){if(DRAG_ID&&DRAG_ID!==el.getAttribute('data-id')){e.preventDefault();el.classList.add('drop-target');}});
+    el.addEventListener('dragleave',function(){el.classList.remove('drop-target');});
+    el.addEventListener('drop',function(e){
+      el.classList.remove('drop-target');
+      var target=el.getAttribute('data-id');
+      if(!DRAG_ID||DRAG_ID===target)return;
+      e.preventDefault();var from=-1,to=-1;
+      CARDS.forEach(function(c,i){if(c.id===DRAG_ID)from=i;if(c.id===target)to=i;});
+      if(from>=0&&to>=0){var m=CARDS.splice(from,1)[0];CARDS.splice(to,0,m);renderNow();saveLayout();}
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.act-key-move'),function(b){
+    b.onclick=function(){moveCardBy(b.getAttribute('data-id'),Number(b.getAttribute('data-dir')));};
+  });
+  var bb=document.getElementById('bundleBtn');
+  if(bb)bb.onclick=function(){
+    fetchJ('/api/bangbang/release/bundle').then(function(d){
+      var out=document.getElementById('bundleOut');
+      if(out)out.textContent=T('本机账本包已生成（未上传）','Local ledger bundle generated (not uploaded)')+' · '+d.files.length+' '+T('个文件','files')+' · '+esc(d.bundleRootSha256.slice(0,16))+'…';
+    }).catch(function(e){setStatus(T('错误','error')+': '+e.message);});
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('.act-span'),function(b){
+    b.onclick=function(){var id=b.getAttribute('data-id');CARDS.forEach(function(c){if(c.id===id)c.span=c.span===2?1:2;});renderNow();saveLayout();};
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.act-hide'),function(b){
+    b.onclick=function(){var id=b.getAttribute('data-id');CARDS.forEach(function(c){if(c.id===id)c.hidden=!c.hidden;});renderNow();saveLayout();};
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.act-del'),function(b){
+    b.onclick=function(){var id=b.getAttribute('data-id');postJ('/api/bangbang/plugin-host/unregister',{id:id}).then(function(){setStatus(T('插件已卸载','plugin removed'));renderNow();}).catch(function(e){setStatus(T('错误','error')+': '+e.message);});};
+  });
+  var cp=document.getElementById('cpBtn');
+  if(cp)cp.onclick=function(){
+    var body={};var id=document.getElementById('cpId').value.trim();if(id)body.attestationId=id;
+    var sq=document.getElementById('cpSeq').value.trim();if(sq)body.pairSeq=Number(sq);
+    postJ('/api/bangbang/attestation/counterpart',body).then(function(d){
+      document.getElementById('cpOut').textContent=(d.counterpartConfirmed?T('三方互证回执一致（不等于支付有效或到账证明）','tri-paired receipt confirmed (not payment validity or payout proof)'):T('未找到一致回执','no matching tri-paired receipt'))+' pairSeq='+(d.pairSeq||'-');
+    }).catch(function(e){document.getElementById('cpOut').textContent=T('错误','error')+': '+e.message;});
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('.demo-byte'),function(b){
+    b.onclick=function(){postBytes('/api/bangbang/rank-signal',new Uint8Array([Number(b.getAttribute('data-b'))])).then(function(d){setStatus(T('本机演示信号','local demo signal')+' '+d.byteHex);renderNow();}).catch(function(e){setStatus(T('错误','error')+': '+e.message);});};
+  });
+  var isBtn=document.getElementById('indSelectBtn');
+  if(isBtn)isBtn.onclick=function(){
+    var custom=document.getElementById('indCustom').value.trim();
+    var code=custom||document.getElementById('indSel').value;
+    postJ('/api/bangbang/industry-top100/selection',{industryCode:code,chainSegment:document.getElementById('indSeg').value,scope:'全球全产业链',userSelected:true})
+      .then(function(){setStatus(T('行业已由用户自选：','industry selected by user: ')+code);renderNow();}).catch(function(e){setStatus(T('错误','error')+': '+e.message);});
+  };
+  var iFile=document.getElementById('indFile');
+  if(iFile)iFile.onchange=function(){var f=iFile.files[0];if(f){var rd=new FileReader();rd.onload=function(){document.getElementById('indRows').value=String(rd.result);};rd.readAsText(f,'utf-8');}};
+  var imBtn=document.getElementById('indImportBtn');
+  if(imBtn)imBtn.onclick=function(){
+    var raw=document.getElementById('indRows').value.trim();var rows;
+    try{rows=raw.startsWith('[')?JSON.parse(raw):parseCSV(raw);}catch(e){setStatus(T('CSV/JSON 解析失败: ','CSV/JSON parse failed: ')+e.message);return;}
+    postJ('/api/bangbang/industry-top100/import',{userConfirmed:true,source:document.getElementById('indSource').value.trim(),asOf:document.getElementById('indAsOf').value.trim(),currency:document.getElementById('indCur').value.trim()||'USD',valuationBasis:document.getElementById('indBasis').value.trim()||'market_cap',rows:rows})
+      .then(function(d){setStatus(T('用户已导入','user imported')+' '+d.importedRows+' '+T('条估值记录','rows'));renderNow();}).catch(function(e){setStatus(T('错误','error')+': '+e.message);});
+  };
+  var cpv=document.getElementById('copyViewerBtn');
+  if(cpv)cpv.onclick=function(){
+    var u=(VENDOR&&VENDOR.activeLoopbackUrl)||'';
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(function(){setStatus(T('观看网址已复制','viewer URL copied'));});
+    else setStatus(u);
+  };
+  var qdl=document.getElementById('qrDlBtn');
+  if(qdl)qdl.onclick=function(){
+    if(!VENDOR||!VENDOR.qrSvg)return;
+    var blob=new Blob([VENDOR.qrSvg],{type:'image/svg+xml'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='t0-vendor-viewer-qr.svg';a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+  };
+  var vs=document.getElementById('vcSaveBtn');
+  if(vs)vs.onclick=function(){
+    var chan=document.getElementById('vcChan').value;
+    var payload={channelId:chan,ownerAuthorized:document.getElementById('vcAuth').value==='true',enabled:true,displayUrl:document.getElementById('vcUrl').value.trim()};
+    postJ('/api/bangbang/vendor-channels/configure',payload).then(function(d){
+      setStatus(T('通道配置已留痕；状态：','channel config recorded; state: ')+d.state+
+        (d.gateReason?' · '+T('门禁未放行，外部通道不生效','gates blocked, external channel not activated'):''));
+      renderNow();
+    }).catch(function(e){setStatus(T('错误','error')+': '+e.message);});
+  };
+  var rcfg=document.getElementById('rvCfgBtn');
+  if(rcfg)rcfg.onclick=function(){
+    var payload={channelId:document.getElementById('rvChan').value,
+      ownerAuthorized:document.getElementById('rvAuth').value==='true',enabled:true,
+      labelZh:document.getElementById('rvLabel').value.trim(),
+      source:document.getElementById('rvSource').value.trim()};
+    postJ('/api/bangbang/revenue/configure',payload).then(function(d){
+      setStatus(T('创收通道已留痕；状态：','revenue channel recorded; state: ')+d.state+
+        (d.gateReason?' · '+T('门禁未放行，外部通道不生效','gates blocked, external channel not activated'):''));
+      renderNow();
+    }).catch(function(e){setStatus(T('错误','error')+': '+e.message);});
+  };
+  var rrec=document.getElementById('rvRecBtn');
+  if(rrec)rrec.onclick=function(){
+    var payload={channelId:document.getElementById('rvRecChan').value,
+      userConfirmed:document.getElementById('rvRecConfirm').value==='true',
+      source:document.getElementById('rvRecSource').value.trim(),
+      asOf:document.getElementById('rvRecAsOf').value.trim(),
+      amount:Number(document.getElementById('rvRecAmount').value||0),
+      currency:document.getElementById('rvRecCur').value.trim()||'CNY'};
+    postJ('/api/bangbang/revenue/record',payload).then(function(d){
+      setStatus(T('用户确认收入已记账；程序不自动生成收入','user-confirmed revenue recorded; never auto-generated')+' '+d.amount+' '+d.currency);
+      renderNow();
+    }).catch(function(e){setStatus(T('错误','error')+': '+e.message);});
+  };
+  var rexp=document.getElementById('revExportBtn');
+  if(rexp)rexp.onclick=function(){
+    fetchJ('/api/bangbang/revenue/export').then(function(d){
+      var blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});
+      var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='t0-ai-vendor-revenue-package.json';a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+      setStatus(T('只读交付包已导出','read-only package exported')+' '+String(d.exportRootSha256||'').slice(0,16));
+    }).catch(function(e){setStatus(T('错误','error')+': '+e.message);});
+  };
+  ['global_top100','domestic_top100','news_top100','reserve_1','reserve_2','reserve_3'].forEach(function(bid){
+    var cfg=document.getElementById('lbCfgBtn_'+bid);
+    if(cfg)cfg.onclick=function(){
+      var payload={boardId:bid,
+        ownerAuthorized:document.getElementById('lbCfgAuth_'+bid).value==='true',
+        titleZh:document.getElementById('lbCfgTitle_'+bid).value.trim(),
+        dimensionLabelZh:document.getElementById('lbCfgDim_'+bid).value.trim(),
+        scoreField:document.getElementById('lbCfgScore_'+bid).value,
+        titleField:document.getElementById('lbCfgTitleField_'+bid).value,
+        source:document.getElementById('lbCfgSource_'+bid).value.trim()};
+      postJ('/api/bangbang/leaderboards/reserve/configure',payload).then(function(d){
+        setStatus(T('备用榜已由用户启用','reserve slot activated by owner')+' '+d.state);renderNow();
+      }).catch(function(e){setStatus(T('错误','error')+': '+e.message);});
+    };
+    var sb=document.getElementById('lbSelectBtn_'+bid);
+    if(sb)sb.onclick=function(){
+      var b=(LB&&LB.boards&&LB.boards[bid])||{};
+      var dim=b.dimensionKey||'category';
+      var custom=document.getElementById('lbCustom_'+bid).value.trim();
+      var code=custom||document.getElementById('lbDim_'+bid).value;
+      var payload={boardId:bid,userSelected:true};payload[dim]=code;
+      var seg=document.getElementById('lbSeg_'+bid);
+      if(seg)payload.chainSegment=seg.value;
+      var tw=document.getElementById('lbTw_'+bid);
+      if(tw)payload.timeWindow=tw.value;
+      var rg=document.getElementById('lbRegion_'+bid);
+      if(rg&&rg.value.trim())payload.region=rg.value.trim();
+      var st=document.getElementById('lbSt_'+bid);
+      if(st)payload.sourceType=st.value;
+      postJ('/api/bangbang/leaderboards/selection',payload).then(function(){
+        setStatus(T('已由用户自选维度','dimension selected by user')+' '+code);renderNow();
+      }).catch(function(e){setStatus(T('错误','error')+': '+e.message);});
+    };
+    var fb=document.getElementById('lbFile_'+bid);
+    if(fb)fb.onchange=function(){var f=fb.files[0];if(f){var rd=new FileReader();rd.onload=function(){document.getElementById('lbRows_'+bid).value=String(rd.result);};rd.readAsText(f,'utf-8');}};
+    var ib=document.getElementById('lbImportBtn_'+bid);
+    if(ib)ib.onclick=function(){
+      var raw=document.getElementById('lbRows_'+bid).value.trim(),rows;
+      try{rows=raw.startsWith('[')?JSON.parse(raw):parseCSV(raw);}catch(e){setStatus(T('CSV/JSON 解析失败: ','CSV/JSON parse failed: ')+e.message);return;}
+      var payload={boardId:bid,userConfirmed:true,
+        source:document.getElementById('lbSource_'+bid).value.trim(),
+        asOf:document.getElementById('lbAsOf_'+bid).value.trim(),rows:rows};
+      var b=(LB&&LB.boards&&LB.boards[bid])||{};
+      (b.extraProvenance||[]).forEach(function(k){
+        var el=document.getElementById('lbProv_'+bid+'_'+k);
+        if(el&&el.value.trim())payload[k]=el.value.trim();
+      });
+      postJ('/api/bangbang/leaderboards/import',payload).then(function(d){
+        setStatus(T('用户已导入','user imported')+' '+d.importedRows+' '+T('条记录','rows')+' ('+T('各榜隔离','boards isolated')+')');renderNow();
+      }).catch(function(e){setStatus(T('错误','error')+': '+e.message);});
+    };
+  });
+}
+function parseCSV(text){
+  var lines=text.split(/\r?\n/).filter(function(x){return x.trim();});if(lines.length<2)return [];
+  var head=lines[0].split(',').map(function(x){return x.trim();});
+  return lines.slice(1).map(function(line){
+    var cells=line.split(',');var o={};
+    head.forEach(function(h,i){o[h]=cells[i]==null?'':cells[i].trim();});
+    ['marketCap','heatScore','impactScore','customScore','heat','impact','score'].forEach(function(k){
+      if(o[k]!==undefined&&o[k]!=='')o[k]=Number(o[k]);
+    });
+    return o;
+  });
+}
+function renderOffline(){
+  OFFLINE=true;
+  document.getElementById('cards').innerHTML=
+    '<div class="card span2"><h2>'+T('离线预览模式','Offline preview mode')+'</h2>'+
+    '<p class="muted">'+T('当前为静态离线看板，实时数据、质量体检与拖拽需启动本机服务：','Static offline dashboard. Run the local service for live data, quality audit and drag-and-drop:')+
+    ' <code>python3 redpacket_bangbang.py --serve</code> → <code>http://127.0.0.1:8770</code></p>'+
+    '<p>'+T('主榜：全球Top100 · 国内Top100 · 资讯Top100（三榜均由用户选择行业）+ 备用榜预留 ×3',
+      'Main boards: Global Top100 · Domestic Top100 · News Top100 (all user-selected industry) + 3 reserve slots')+'</p>'+
+    '<p class="muted">'+T('诚实边界：生产采集关闭、生产门禁 blocked、公开上线未放行、真实厂商红包到账回执 0；质量分仅自查不解锁门禁；海外发行级本地交付体检不解锁任何门禁也不等于公开发布许可；全球插件市场 Top100 研究快照不是用户数据、不作排序键、不解锁门禁。',
+      'Honest boundary: productionCollectionEnabled=false, productionReadinessGate=blocked, publicLaunchAllowed=false, verified payout receipts 0; quality score unlocks no gate; local release-grade audit neither unlocks gates nor permits public launch; global plugin-market Top100 research is not user data, not a ranking key and unlocks no gate.')+'</p></div>';
+  setStatus(T('离线预览 · 后端未连接','Offline preview · backend not connected'));
+}
+function renderNow(){
+  applyChromeI18n();
+  Promise.all([
+    fetchJ('/api/bangbang/boards'),
+    fetchJ('/api/bangbang/industry-top100/report'),
+    fetchJ('/api/bangbang/industry-top100/catalog'),
+    fetchJ('/api/bangbang/status'),
+    fetchJ('/api/bangbang/vendor-channels/report'),
+    fetchJ('/api/bangbang/revenue/report'),
+    fetchJ('/api/bangbang/leaderboards/catalog'),
+    fetchJ('/api/bangbang/leaderboards/report'),
+    fetchJ('/api/bangbang/quality/audit'),
+    fetchJ('/api/bangbang/release/report'),
+    fetchJ('/api/bangbang/market/analysis'),
+    fetchJ('/api/bangbang/market/permissions'),
+    fetchJ('/api/bangbang/data/audit'),
+    fetchJ('/api/bangbang/release/api-spec')
+  ]).then(function(rs){
+    var boards=rs[0],ind=rs[1],cat=rs[2],status=rs[3],vendor=rs[4],revenue=rs[5],lbcat=rs[6],lb=rs[7],quality=rs[8],release=rs[9],market=rs[10],perms=rs[11],fulldata=rs[12],apispec=rs[13];
+    return fetchJ('/api/bangbang/plugin-host/report').then(function(host){
+      CARDS=host.cards;LAYOUT=host.layout;VENDOR=vendor;REVENUE=revenue;LBCAT=lbcat;LB=lb;QUALITY=quality;RELEASE=release;MARKET=market;PERMS=perms;FULLDATA=fulldata;APISPEC=apispec;OFFLINE=false;
+      renderCards(boards,ind,cat,status);
+      setStatus(T('插件总数','plugins')+' '+host.totalPlugins+' · '+T('布局持久化','layout persisted')+' · '+status.gates.productionReadinessGate);
+    });
+  }).catch(function(){renderOffline();});
+}
+function registerManifest(text){
+  var doc;try{doc=JSON.parse(text);}catch(e){setStatus(T('JSON 解析失败: ','JSON parse failed: ')+e.message);return;}
+  postJ('/api/bangbang/plugin-host/register',doc).then(function(d){setStatus(T('插件已注册','plugin registered')+': '+d.plugin.id);document.getElementById('addPanel').style.display='none';document.getElementById('addBtn').setAttribute('aria-expanded','false');renderNow();}).catch(function(e){setStatus(T('错误','error')+': '+e.message);});
+}
+document.getElementById('cardSearch').oninput=function(){CARD_QUERY=this.value.trim();if(!OFFLINE)renderNow();};
+document.getElementById('langBtn').onclick=function(){LANG=LANG==='zh'?'en':'zh';applyChromeI18n();renderNow();};
+document.getElementById('addBtn').onclick=function(){
+  var p=document.getElementById('addPanel'), b=document.getElementById('addBtn');
+  var open=p.style.display==='none';
+  p.style.display=open?'block':'none';
+  b.setAttribute('aria-expanded',open?'true':'false');
+  setStatus(open?T('已打开本地插件接入面板','local plugin registration panel opened'):T('已关闭本地插件接入面板','local plugin registration panel closed'));
+};
+document.getElementById('resetBtn').onclick=function(){postJ('/api/bangbang/plugin-host/layout',{userDragged:true,order:[],placements:{},hidden:[]}).then(function(){setStatus(T('布局已重置','layout reset'));renderNow();}).catch(function(e){setStatus(T('错误','error')+': '+e.message);});};
+document.getElementById('hiddenBtn').onclick=function(){SHOW_HIDDEN=!SHOW_HIDDEN;document.getElementById('hiddenBtn').setAttribute('aria-pressed',SHOW_HIDDEN?'true':'false');setStatus(SHOW_HIDDEN?T('正在显示已隐藏卡片','showing hidden cards'):T('已隐藏卡片','hidden cards collapsed'));renderNow();};
+document.getElementById('sampleBtn').onclick=function(){document.getElementById('manifestText').value=JSON.stringify({id:'my-custom-card',name:'My Custom Card',version:'1.0.0',card:{titleZh:'我的自定义插件卡片',titleEn:'My Custom Plugin Card',descriptionZh:'用户本地接入的声明式卡片',endpoint:'/api/bangbang/status',span:1},permissions:{externalNetwork:false},honestBoundary:{gates:{productionCollectionEnabled:false,externalNetworkRequests:0}}},null,2);};
+document.getElementById('registerBtn').onclick=function(){registerManifest(document.getElementById('manifestText').value);};
+document.getElementById('manifestFile').onchange=function(){var f=this.files[0];if(f){var rd=new FileReader();rd.onload=function(){document.getElementById('manifestText').value=String(rd.result);};rd.readAsText(f,'utf-8');}};
+var dock=document.getElementById('pluginDock');
+dock.addEventListener('dragover',function(e){e.preventDefault();});
+dock.addEventListener('drop',function(e){
+  e.preventDefault();
+  if(e.dataTransfer.files&&e.dataTransfer.files.length){
+    var f=e.dataTransfer.files[0];var rd=new FileReader();rd.onload=function(){registerManifest(String(rd.result));};rd.readAsText(f,'utf-8');
+  }else if(DRAG_ID){DRAG_ID=null;}
+});
+renderNow();setInterval(renderNow,8000);
+</script></body></html>

@@ -1,0 +1,6 @@
+# Owner-held private/public signing keys: NEVER commit or pack into release archives.
+owner_keys/
+__pycache__/
+*.pyc
+*.tmp
+*.tmp.*
