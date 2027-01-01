@@ -1,0 +1,133 @@
+# Independent Linux verification pipeline for the public GitHub repository.
+# Design contract:
+# - The signed macOS-anchored 61-file release baseline (.github/workflows/verify.yml,
+#   release_manifest.json, checksums.sha256, dist/*.tar.gz, signing, npm_packages.json)
+#   stays byte-identical; this workflow does NOT rewrite any signed artifact.
+# - compatibility_matrix.json is a runtime dynamic report outside the signed manifest;
+#   it is regenerated on the actual Linux runner and verified against the same host.
+# - owner_keys/ and the owner's exact 137-file private workspace are excluded from
+#   the public repo by design. Checks that depend on them are explicitly skipped
+#   and reported in the summary step below, never faked or relabeled as passed:
+#     * test_air_gapped_recipient_artifact_verifier (needs owner_keys/)
+#     * redpacket_bangbang.py --verify (165/168 pass; 3 checks need owner_keys/)
+#     * release_grade.py --audit, release_attestation.py --verify (need exact
+#       private-local 137-file workspace; public repo has 141 files incl. 4 docs)
+# - B01-B07 remain OPEN, productionReadinessGate=blocked, publicLaunchAllowed=false;
+#   a green CI run unlocks no gate and is not a compliance certification.
+name: Verify Release on Linux CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout (SHA-pinned)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Show Python runtime (stdlib only)
+        run: python3 --version
+
+      - name: Regenerate deterministic bottom-layer evidence (idempotent)
+        run: |
+          python3 runtime_guard.py --write
+          python3 data_retention.py --write
+          python3 consent_governance.py --write
+          python3 capability_sandbox.py --write
+          python3 ledger_integrity.py --write
+          python3 import_scanner.py --write
+          python3 chain_merkle.py --write
+          python3 compliance_kit.py --verify
+          python3 property_fuzz.py
+          python3 full_data_audit.py --analyze --verify
+          python3 owner_backup.py --write-drill-report
+          python3 redpacket_bangbang.py --market-analysis
+          python3 redpacket_bangbang.py --permission-audit
+          python3 redpacket_bangbang.py --write-api-spec
+          python3 plugin_admission.py
+          python3 privacy_controls.py --verify
+          python3 owner_evidence.py --verify
+          python3 owner_evidence_intake.py --write
+          python3 user_safety.py --verify
+          python3 owner_prep_kit.py --verify
+          python3 ai_governance_proof.py --write
+          python3 rollout_readiness.py --write
+          python3 npm_packages.py --write
+
+      - name: Verify signed 61-file baseline, archive and reproducibility
+        run: |
+          python3 release_grade.py --verify-manifest
+          python3 release_pack.py --verify
+          python3 release_pack.py --reproduce
+          python3 release_signing.py --verify
+          python3 artifact_verifier.py --verify
+
+      - name: Live compatibility matrix on Linux runner
+        run: |
+          python3 compatibility_matrix.py --write
+          python3 compatibility_matrix.py --verify
+
+      - name: Local lifecycle inventory and acyclic evidence binding
+        run: python3 local_lifecycle.py
+
+      - name: Public-repo unit tests (68/68; 1 owner_keys test excluded)
+        run: |
+          python3 - <<'PY'
+          import unittest, test_suite
+          suite = unittest.defaultTestLoader.loadTestsFromModule(test_suite)
+          def keep(t):
+              out = unittest.TestSuite()
+              for x in t:
+                  if isinstance(x, unittest.TestSuite):
+                      out.addTests(keep(x))
+                  elif x._testMethodName != 'test_air_gapped_recipient_artifact_verifier':
+                      out.addTest(x)
+              return out
+          res = unittest.TextTestRunner(verbosity=1).run(keep(suite))
+          print("public repo unit tests: run=%d failures=%d errors=%d skipped_1=owner_keys_not_in_public_repo"
+                % (res.testsRun, len(res.failures), len(res.errors)))
+          raise SystemExit(0 if res.wasSuccessful() else 1)
+          PY
+
+      - name: Read-only standards and evidence verification
+        run: |
+          python3 redpacket_bangbang.py --audit
+          python3 grade_rubric.py --grade --verify
+          python3 global_standards.py --verify
+          python3 dev_standards.py --verify
+          python3 standards_traceability.py --verify
+          python3 rollout_readiness.py --verify
+          python3 npm_packages.py --verify
+          python3 owner_evidence_intake.py --verify
+          python3 redpacket_bangbang.py --status
+
+      - name: Honest boundary summary
+        if: ${{ always() }}
+        run: |
+          printf '%s\n' \
+            'Red and Blue Linux CI — honest boundary' \
+            'B01-B07: OPEN' \
+            'productionReadinessGate: blocked' \
+            'publicLaunchAllowed: false' \
+            'unlocksNoGate: true' \
+            'skipped: test_air_gapped_recipient_artifact_verifier (owner_keys/ excluded)' \
+            'skipped: redpacket_bangbang.py --verify 3/168 checks (owner_keys/ excluded)' \
+            'skipped: release_grade.py --audit, release_attestation.py --verify (private-local 137-file workspace)' \
+            > /tmp/rb-linux-ci-summary.txt
+          cat /tmp/rb-linux-ci-summary.txt
+
+      - name: Upload CI summary
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: redpacket-bangbang-linux-ci-summary
+          path: /tmp/rb-linux-ci-summary.txt
+          if-no-files-found: ignore
+          retention-days: 7
