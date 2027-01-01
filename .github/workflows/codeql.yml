@@ -1,0 +1,43 @@
+# CodeQL SAST workflow, fully SHA-pinned for OpenSSF Pinned-Dependencies.
+# Design contract:
+# - Stored under .github/workflows/ and NOT part of the signed 61-file release
+#   manifest; rootSha256 7a67a876 and npm 2.14.2 remain byte-identical.
+# - This is a real static analysis scan, not a badge or compliance claim.
+# - B01-B07 remain OPEN, productionReadinessGate=blocked,
+#   publicLaunchAllowed=false; a green CodeQL run unlocks no gate.
+name: CodeQL SAST
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "27 4 * * 1"
+
+permissions:
+  contents: read
+  actions: read
+  security-events: write
+
+jobs:
+  analyze-python:
+    name: Analyze Python
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout (SHA-pinned)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: python
+          queries: security-and-quality
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: "/language:python"
