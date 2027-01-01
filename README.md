@@ -6,8 +6,8 @@
 [![Loopback 127.0.0.1 only](https://img.shields.io/badge/network-loopback--only-brightgreen.svg)](SECURITY.md)
 [![OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/Songsong13667288759/redpacket-bangbang)](https://scorecard.dev/viewer/?uri=github.com/Songsong13667288759/redpacket-bangbang)
 
-> OpenSSF Best Practices Badge (Baseline-1 / Passing): **application in progress, not yet awarded**.
-> See [BADGE_APPLICATION.md](BADGE_APPLICATION.md) for the owner-submitted self-assessment and evidence map.
+> OpenSSF Best Practices Badge (Baseline-1 / Passing): **application prepared (not yet submitted, not awarded)**.
+> See [BADGE_APPLICATION.md](BADGE_APPLICATION.md) for the owner application pack and evidence map.
 > No badge is self-awarded; all local grades are `local / self-verified`, `unlocksNoGate=true`, and 7 public-release blockers remain OPEN.
 
 
