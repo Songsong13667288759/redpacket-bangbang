@@ -76,5 +76,13 @@ python3 global_standards.py --verify
 
 无公开悬赏、支持邮箱或外部受理渠道；请向本机部署所有者私下报告，勿附个人信息、二维码原图、盐或收款账号。
 
+## References / 参考链接
+Informational links only — they are documentation references, **not** a public bug-bounty, support address, or external vulnerability intake channel:
+- Repository security policy: https://github.com/Songsong13667288759/redpacket-bangbang/blob/main/SECURITY.md
+- OpenSSF Scorecard public results: https://scorecard.dev/viewer/?uri=github.com/Songsong13667288759/redpacket-bangbang
+- Project official site: https://red-and-blue-official.app.workbuddy.host/
+
+以上均为说明性参考链接，不构成公开悬赏、支持邮箱或外部漏洞受理渠道。
+
 ## Honest Boundary / 诚实边界
 Local release-grade evidence (`localDeliveryStatus=ready_for_local_offline_use`) never unlocks `productionReadinessGate=blocked` or `publicLaunchAllowed=false`. Seven public-release blockers remain declared in `release_grade.json`. An A+ engineering grade (`grade_report.json`), `threat_model.json` and the global standards matrix (`global_standards_matrix.json`, A+ 100/100 on 436 locally machine-verified/not-applicable technical clauses across 70 frameworks) are local engineering evidence only, not marketplace approval, compliance certification, pentest report, code signature or public launch permission. The 52 owner-only external evidence clauses (store review, platform notarization, DPIA, ISMS/SOC 2 attestation, hosted SLSA L3 builder) remain explicitly pending.

@@ -1,1 +1,1 @@
-[]
+[{"builtin":false,"card":{"descriptionEn":"","descriptionZh":"","endpoint":"/api/bangbang/status","span":1,"titleEn":"验收卡片","titleZh":"验收卡片","zone":"main"},"id":"ast_clean_card","manifestRootSha256":"90541ec4339b5f81f88a02999d4715a19b5b10d5b338ca7fd2e757c665940da1","name":"验收测试卡片","permissions":{"externalNetwork":false,"fundHandling":false,"plaintextPiiStorage":false,"qrOriginalStorage":false,"relaxesHonestBoundary":false,"saltUpload":false},"version":"1.0.0"}]
