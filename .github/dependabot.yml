@@ -1,0 +1,11 @@
+# Enable Dependabot for GitHub Actions dependencies.
+# This file is outside the signed 61-file release manifest, so it does not
+# change rootSha256 7a67a876 or npm 2.14.2.
+# It does not unlock any of B01-B07 or constitute a compliance certification.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
