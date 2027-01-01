@@ -15,11 +15,13 @@ permissions:
 
 jobs:
   verify:
+    name: test-verify-offline-release
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        # Pinned to the verified commit of actions/checkout v4 for Scorecard Pinned-Dependencies.
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Show Python runtime (stdlib only)
         run: python3 --version
