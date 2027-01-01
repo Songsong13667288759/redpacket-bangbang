@@ -3,8 +3,11 @@
 # - The signed macOS-anchored 61-file release baseline (.github/workflows/verify.yml,
 #   release_manifest.json, checksums.sha256, dist/*.tar.gz, signing, npm_packages.json)
 #   stays byte-identical; this workflow does NOT rewrite any signed artifact.
-# - compatibility_matrix.json is a runtime dynamic report outside the signed manifest;
-#   it is regenerated on the actual Linux runner and verified against the same host.
+# - compatibility_matrix.json and global_standards dynamic reports
+#   (slsa_provenance.json, scorecard_selfcheck.json, global_standards_matrix.json,
+#   GLOBAL_STANDARDS.md) are outside the signed manifest and bind live host
+#   pythonVersion / sys.platform; they are regenerated on the actual Linux runner
+#   and verified against the same host, leaving the signed 61-file chain intact.
 # - owner_keys/ and the owner's exact 137-file private workspace are excluded from
 #   the public repo by design. Checks that depend on them are explicitly skipped
 #   and reported in the summary step below, never faked or relabeled as passed:
@@ -60,6 +63,7 @@ jobs:
           python3 ai_governance_proof.py --write
           python3 rollout_readiness.py --write
           python3 npm_packages.py --write
+          python3 global_standards.py --write
 
       - name: Verify signed 61-file baseline, archive and reproducibility
         run: |
