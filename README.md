@@ -6,6 +6,7 @@
 [![Loopback 127.0.0.1 only](https://img.shields.io/badge/network-loopback--only-brightgreen.svg)](SECURITY.md)
 [![OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/Songsong13667288759/redpacket-bangbang)](https://scorecard.dev/viewer/?uri=github.com/Songsong13667288759/redpacket-bangbang)
 
+> OpenSSF Scorecard official measurement (v5.7.0, 2027-01-01): **4.6 / 10** via Scorecard Action (`24d1123`); real hosted scan, not passing or certification. Zero-score checks: Code-Review, Branch-Protection, CII-Best-Practices, SAST, Dependency-Update-Tool, Fuzzing, Contributors, Maintained.
 > OpenSSF Best Practices Badge (Baseline-1 / Passing): **application prepared (not yet submitted, not awarded)**.
 > See [BADGE_APPLICATION.md](BADGE_APPLICATION.md) for the owner application pack and evidence map.
 > No badge is self-awarded; all local grades are `local / self-verified`, `unlocksNoGate=true`, and 7 public-release blockers remain OPEN.
