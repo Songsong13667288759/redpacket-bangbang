@@ -1,0 +1,12 @@
+{
+  "name": "redpacket-bangbang-fuzz-dev",
+  "version": "2.14.0",
+  "private": true,
+  "description": "Dev-only deterministic property-based fuzz suite for the three npm layers; runtime packages stay zero-dependency",
+  "scripts": {
+    "test": "node property.test.js"
+  },
+  "devDependencies": {
+    "fast-check": "3.23.2"
+  }
+}
