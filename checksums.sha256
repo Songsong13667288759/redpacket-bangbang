@@ -1,14 +1,14 @@
 # Redpacket Bangbang 2.14.0 release checksums (SHA-256)
 # Verify: python3 release_pack.py --verify
-46c087c0d4ab653c6d5d9404986b92a5b1c142b9d7d3d827035f6f312f782bfa  redpacket-bangbang-2.14.0/.github/workflows/verify.yml
-e8a45a26a5d0e8833a237cac357ec329cf576c67d29f09a0574a401e849f00cc  redpacket-bangbang-2.14.0/.gitignore
+7269e94476e84821f5de320c62d395861337e17febef3dce7a784a32c04cfe7f  redpacket-bangbang-2.14.0/.github/workflows/verify.yml
+5b89a94ef1858c13759287b696399d5b9831e432822ef68008fb90b99c2d06a4  redpacket-bangbang-2.14.0/.gitignore
 8e19cfb7bac3a221e0c0f65a65f2bb93aa89450786c34f26e1d9fa2adedc9ef1  redpacket-bangbang-2.14.0/CHANGELOG.md
 6ba71fc1fe7615946e8ab5eeb439ade3bc088cfb60e7ec8982f98738fba2bc14  redpacket-bangbang-2.14.0/CONTRIBUTING.md
 4fc494e5ff7063bf653a92da35ac2a457b9aef6c432377ad14a9ce9dfcb78dc3  redpacket-bangbang-2.14.0/LICENSE
 e921cd4616a7ea2fedffc3936b82dbc5e6158e9fe8d5b4587d40421babfa2157  redpacket-bangbang-2.14.0/OWNER_RUNBOOK.md
 4a48eab0445ca4a10978ecdfb94ac4f7bc95999109ae0fc5437be8f9ba722a34  redpacket-bangbang-2.14.0/PRIVACY.md
 61ec0b3ab5b8324238cbcb1e9586ad1ef2fbc7aa6b9fb0c04d02f5caa7f6b1c0  redpacket-bangbang-2.14.0/README.md
-71f191b2bc5e1e4a49b703ceedd58097613ffd42055ca00b8896e5c14bd98828  redpacket-bangbang-2.14.0/SECURITY.md
+7a93439007220d454af9c3e3d6e4f84673b8d71e286c126231740d55bea819e2  redpacket-bangbang-2.14.0/SECURITY.md
 43dcf68351f98df49c8931b7bdfe0f86720a83429919d47a6acb869d76635f0d  redpacket-bangbang-2.14.0/THREAT_MODEL.md
 2c030da5a847b0561cdae03bb6b99f95c069ff601e498d69a43bcaa4e490c674  redpacket-bangbang-2.14.0/ai_vendor_revenue.py
 47596164b386e367b6695c410d58a84791d99dfc2788bd57dc26f1a1a9e26e41  redpacket-bangbang-2.14.0/api_spec.json
@@ -44,7 +44,7 @@ b25136e80085df8451294f5cbb251d53c5e48f8a8d22b00771468e9135c1292e  redpacket-bang
 b0183419e5430f7b2936d6a66f187873bab497e160a37229e632e5dfa6150354  redpacket-bangbang-2.14.0/privacy_controls.py
 5b89046121a5c1d6bcd5903379c9598eaad9036383b60fb6ef933067febf3811  redpacket-bangbang-2.14.0/privacy_readiness.json
 5e6a40415901c975c1ae926cbfee0c63b48720ba6371f1d0e9332342307071cb  redpacket-bangbang-2.14.0/property_fuzz.py
-0cc006523937a61beef189d3f9e8927ea20521b56136ca0e6663f12462dbe6b7  redpacket-bangbang-2.14.0/provenance.json
+62d02c97fc4141ab39241b499a0cae5cc1aaa1f44b5a831b239df50cea770b39  redpacket-bangbang-2.14.0/provenance.json
 e2ad600cbf24d2743f2c525d83887148281f8110f20ed3088cde050df64efb2d  redpacket-bangbang-2.14.0/quality_audit.py
 47c36ab754c98fac87c6c0433a52e6d90179c2d2999ba4f6202d2929980d7402  redpacket-bangbang-2.14.0/receipt_appeal_spec.json
 73f4ef17722aa625d4c2fb1cf64f19620100e90fd00f5ca5e6c6e6975c7bc086  redpacket-bangbang-2.14.0/redpacket_bangbang.py
@@ -55,11 +55,11 @@ ad5832a26b60da13d91bb7a460f6fe97a931dbb4486afb7de5f539880ebd59bc  redpacket-bang
 dd6622f3ba37fcbf8087fb951bafe92b91a72abfbc192bf05af5c9e25ecd18fe  redpacket-bangbang-2.14.0/release_signing.py
 b89fb23eb1744569f4640a1715a7370d53fb8db7c418c09a63bf600a588bf95c  redpacket-bangbang-2.14.0/runtime_guard.py
 fe1c1e1edf6510ce61ee1eec0af60ad4165ba2568da8c8b8f8eae03ce5578ce7  redpacket-bangbang-2.14.0/sbom.json
-b4f01b0432c84e6335639e266127e297148fe583ca98f601be69e23bfc03f500  redpacket-bangbang-2.14.0/security_policy.json
+cc337c1e17ecfd633b90cdf1ce87975ed12096e70b47f1cb14f89c7c11d8f474  redpacket-bangbang-2.14.0/security_policy.json
 2d5d6fa76b388e38c515aaf121eb3c786143862039674845e055d735f40f07d9  redpacket-bangbang-2.14.0/standards_traceability.py
 7a46bfb4aa4705b556f4dcfcb0294a8f15c5e682c5589dbd45510187b994b461  redpacket-bangbang-2.14.0/test_suite.py
 d4050c1e622d6d03be696cf890a889650ff9c73bd1e85be029d095cb0f99b2ac  redpacket-bangbang-2.14.0/threat_model.json
 695481fb83b20cb70c6419117a120c8b969f6094007123d3675e59c0dc0f362e  redpacket-bangbang-2.14.0/three_leaderboards.py
 210db0289a4a24cb18fed098096628938d70f3969215484a4afede3b11f7b7da  redpacket-bangbang-2.14.0/user_safety.py
 ebe9da566717a5bc2144fe0042bf0e44eca8fbaf483d2f1bbcf80d9bb91f4672  redpacket-bangbang-2.14.0/vendor_channels.py
-d19ab228508b5f6b01184c79ce1699360c3c862241112f3205dd0df6b97597b1  redpacket-bangbang-2.14.0.tar.gz
+3b589f31dea3ffe5b69a65d6f15df39f539cfb5c27acb655ae9dc0a98b96be45  redpacket-bangbang-2.14.0.tar.gz

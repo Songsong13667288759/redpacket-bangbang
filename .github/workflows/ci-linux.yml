@@ -38,6 +38,15 @@ jobs:
       - name: Show Python runtime (stdlib only)
         run: python3 --version
 
+      - name: Build release archives from source
+        # dist/*.tar.gz and npm_dist/*.tgz are no longer committed (OSPS-QA-05.02).
+        # Build them before the deterministic reports run: data_retention's inventory
+        # counts workspace files and global_standards.py --write binds the archive
+        # digest, so both must exist before that step writes its report.
+        run: |
+          python3 release_pack.py --build
+          python3 npm_packages.py --write
+
       - name: Regenerate deterministic bottom-layer evidence (idempotent)
         run: |
           python3 runtime_guard.py --write

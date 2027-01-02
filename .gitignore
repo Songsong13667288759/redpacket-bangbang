@@ -4,3 +4,9 @@ __pycache__/
 *.pyc
 *.tmp
 *.tmp.*
+
+# Release archives are build artifacts, not source (OSPS-QA-05.02).
+# Rebuild with `python3 release_pack.py --build` / `python3 npm_packages.py --write`;
+# published archives live in GitHub Releases / npm. Keep *.sig and *.sha256 files.
+dist/*.tar.gz
+npm_dist/*.tgz

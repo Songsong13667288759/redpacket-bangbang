@@ -29,7 +29,7 @@ MIRROR_ENV = "RB_OFFLINE_CI_MIRROR"
 FORBIDDEN_TOKENS = ("&&", "||", ";", "|", ">", "<", "curl", "wget", "pip ",
                     "http://", "https://", "rm ", "sudo ", "eval ")
 COMMAND_TIMEOUT = 180
-EXPECTED_COMMAND_COUNT = 44
+EXPECTED_COMMAND_COUNT = 45
 
 
 def jdump(obj):

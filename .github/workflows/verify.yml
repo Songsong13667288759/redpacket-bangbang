@@ -55,6 +55,7 @@ jobs:
       - name: Deterministic archive, signature and reproducibility
         run: |
           python3 release_grade.py --verify-manifest
+          python3 release_pack.py --build
           python3 release_pack.py --verify
           python3 release_pack.py --reproduce
           python3 release_signing.py --verify
