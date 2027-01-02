@@ -1,0 +1,29 @@
+# Optional continuous property-based fuzzing for the three npm layers.
+# Dev-only pinned dependency; runtime packages and offline verify.yml unchanged.
+# Scorecard Fuzzing detects require('fast-check') in *.js plus this CI workflow.
+name: Property Fuzz
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  property-fuzz:
+    name: test-property-fuzz
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Install pinned dev-only fuzz dependency
+        working-directory: npm_src/fuzz
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Run deterministic property-based fuzz suite
+        working-directory: npm_src/fuzz
+        run: npm test
