@@ -68,6 +68,9 @@ jobs:
       - name: Verify signed 61-file baseline, archive and reproducibility
         run: |
           python3 release_grade.py --verify-manifest
+          # Release archives are build artifacts (OSPS-QA-05.02) and are no longer
+          # committed to Git; rebuild deterministically from source before verifying.
+          python3 release_pack.py --build
           python3 release_pack.py --verify
           python3 release_pack.py --reproduce
           python3 release_signing.py --verify

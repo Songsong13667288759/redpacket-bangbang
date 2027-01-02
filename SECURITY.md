@@ -50,8 +50,16 @@ Local offline delivery of the standalone plugin program on `127.0.0.1`. This pol
 ## Forbidden Capabilities / 禁止能力
 Broad host permissions, remote hosted code, OAuth / cookie / scripting privileges, external telemetry, fund handling, third-party code execution, `unsafe-inline` CSP, non-atomic ledger overwrites, rank bytes as sorting keys.
 
-## Vulnerability Disclosure / 漏洞披露
-There is **no public bug-bounty, support address, or external intake channel** configured. Report findings privately to the local operator of your deployment; do not include PII, QR images, salts, or payment account text. Fixes must be verified with:
+## Reporting a Vulnerability / 漏洞报告与安全联系人
+
+**Security contact / 安全联系人：3515039@qq.com** · GitHub Private vulnerability reporting: https://github.com/Songsong13667288759/redpacket-bangbang/security/advisories/new
+
+- Report privately via GitHub Security Advisories (preferred) or e-mail **3515039@qq.com**. Do not open public GitHub issues for suspected vulnerabilities.
+- Do not include PII, QR images, salts, or payment account text in reports.
+- **Coordinated vulnerability disclosure (CVD) policy / 协同披露承诺：** reports are acknowledged within **3 business days**; an initial assessment (valid / invalid / needs more information) is provided within **7 business days**; a fix or documented mitigation is targeted within **90 days** of confirmation. After a fix is released, a GitHub Security Advisory is published with credit (unless the reporter asks not to be named).
+- 中文：请通过 GitHub Security Advisories（首选）或邮件 3515039@qq.com 私下报告，勿在公开 issue 披露未修复漏洞细节。承诺：3 个工作日内确认收到，7 个工作日内给出初步评估，确认后原则上 90 天内提供修复或已记录的缓解措施；修复发布后通过 GitHub Security Advisory 公开（报告人可要求不署名）。
+
+Fixes must be verified with:
 
 ```bash
 python3 test_suite.py
@@ -74,15 +82,15 @@ python3 user_safety.py --verify
 python3 global_standards.py --verify
 ```
 
-无公开悬赏、支持邮箱或外部受理渠道；请向本机部署所有者私下报告，勿附个人信息、二维码原图、盐或收款账号。
+本项目不设资金悬赏；报告请走上方“漏洞报告与安全联系人”一节的渠道（GitHub Security Advisories 或 3515039@qq.com），勿附个人信息、二维码原图、盐或收款账号。
 
 ## References / 参考链接
-Informational links only — they are documentation references, **not** a public bug-bounty, support address, or external vulnerability intake channel:
+Informational links only — these are documentation references, **not** the vulnerability reporting channel. Use the channel listed under “Reporting a Vulnerability” above (GitHub Security Advisories / 3515039@qq.com):
 - Repository security policy: https://github.com/Songsong13667288759/redpacket-bangbang/blob/main/SECURITY.md
 - OpenSSF Scorecard public results: https://scorecard.dev/viewer/?uri=github.com/Songsong13667288759/redpacket-bangbang
 - Project official site: https://red-and-blue-official.app.workbuddy.host/
 
-以上均为说明性参考链接，不构成公开悬赏、支持邮箱或外部漏洞受理渠道。
+以上均为说明性参考链接，不构成漏洞受理渠道；报告请使用上方“漏洞报告与安全联系人”一节的渠道。
 
 ## Honest Boundary / 诚实边界
 Local release-grade evidence (`localDeliveryStatus=ready_for_local_offline_use`) never unlocks `productionReadinessGate=blocked` or `publicLaunchAllowed=false`. Seven public-release blockers remain declared in `release_grade.json`. An A+ engineering grade (`grade_report.json`), `threat_model.json` and the global standards matrix (`global_standards_matrix.json`, A+ 100/100 on 436 locally machine-verified/not-applicable technical clauses across 70 frameworks) are local engineering evidence only, not marketplace approval, compliance certification, pentest report, code signature or public launch permission. The 52 owner-only external evidence clauses (store review, platform notarization, DPIA, ISMS/SOC 2 attestation, hosted SLSA L3 builder) remain explicitly pending.
