@@ -38,6 +38,11 @@ jobs:
       - name: Show Python runtime (stdlib only)
         run: python3 --version
 
+      - name: Build release archive from source
+        # dist/*.tar.gz is no longer committed (OSPS-QA-05.02). Build it before the
+        # reports that bind the archive digest (e.g. global_standards.py --write).
+        run: python3 release_pack.py --build
+
       - name: Regenerate deterministic bottom-layer evidence (idempotent)
         run: |
           python3 runtime_guard.py --write
@@ -68,9 +73,6 @@ jobs:
       - name: Verify signed 61-file baseline, archive and reproducibility
         run: |
           python3 release_grade.py --verify-manifest
-          # Release archives are build artifacts (OSPS-QA-05.02) and are no longer
-          # committed to Git; rebuild deterministically from source before verifying.
-          python3 release_pack.py --build
           python3 release_pack.py --verify
           python3 release_pack.py --reproduce
           python3 release_signing.py --verify
